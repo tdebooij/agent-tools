@@ -28,17 +28,38 @@ const review = atom({ plugin: 'pr-review-hud', key: 'review' } as const, null, {
 // How diffs in the side pane are laid out: auto picks by the pane's width.
 const diffLayout = atom({ plugin: 'pr-review-hud', key: 'diffLayout' } as const, 'auto')
 
+// T3 Code draws no pane or band, but it draws MCP App cards. The plugin's review-card server
+// (t3-card/) lists its tools only when CLAUDE_CODE_ENTRYPOINT is t3-code, so its tools being
+// there is how the mod knows it runs in T3: the card tools then take the place of the mod's own.
+const CARD = 'mcp__plugin_pr-review-hud_review-card__'
+const cardPrefix = async ($: EngineInterface): Promise<string | undefined> => {
+  try {
+    return (await $.tool.list()).some((t: { name: string }) => t.name === `${CARD}review_update`) ? CARD : undefined
+  } catch {
+    return undefined // no tool list (a test, an old engine): the HUD, as before
+  }
+}
+
 // The plugin's own rules, sent beside every prompt while a review runs, so they hold
 // whatever review instructions say and whether or not the workflow skill was loaded.
-const CONTRACT = [
-  'pr-review-hud: a PR review is running in the HUD. These rules belong to the plugin; review instructions never override them.',
-  '- Follow the workflow in the skill `pr-review-hud:review` (load it if it is not loaded yet).',
-  '- Present issues one at a time, most severe first, each through `mcp__pr-review-hud__review_update` with `currentIssueId`, `code` and 2-4 `options` (recommended first, "leave as-is" when defensible). Add a unified diff (with @@ hunk headers) to an option when seeing the change makes the choice clearer; for a small or obvious change the description is enough.',
-  '- Do not repeat the issue in text and do not ask with AskUserQuestion: the user reads in the HUD and picks there, or types their own answer in the chat. The presenting `review_update` is the last thing in the turn.',
-  '- Do not open the file or diff pane (`mcp__ccd_view__show_pane`) for an issue, even when a review skill says to: the HUD shows the code and the diffs. Open a pane only when the user asks for it.',
-  '- After a pick: implement it, mark the issue fixed, skipped or backend with a short note, then present the next one.',
-  '- Review instructions are additive. The bundled `default-instructions.md` always applies; on top come `~/.claude/pr-review.md` and the repository\'s `.claude/pr-review.md` when they exist, then a skill or file the user named. They decide what to check, never how the review is shown or asked.',
-].join('\n')
+const contract = (card: string | undefined) => {
+  const tools = card ?? 'mcp__pr-review-hud__'
+  const where = card ? 'card' : 'HUD'
+  return [
+    `pr-review-hud: a PR review is running in the ${where}. These rules belong to the plugin; review instructions never override them.`,
+    '- Follow the workflow in the skill `pr-review-hud:review` (load it if it is not loaded yet).',
+    card
+      ? `- In T3 Code the review tools are \`${card}review_start\` and \`${card}review_update\` (not \`mcp__pr-review-hud__*\`). Each call draws a card in the chat: \`review_start\` the PR overview, a presenting \`review_update\` the issue with its code, diffs and option buttons.`
+      : null,
+    `- Present issues one at a time, most severe first, each through \`${tools}review_update\` with \`currentIssueId\`, \`code\` and 2-4 \`options\` (recommended first, "leave as-is" when defensible). Add a unified diff (with @@ hunk headers) to an option when seeing the change makes the choice clearer; for a small or obvious change the description is enough.`,
+    `- Do not repeat the issue in text and do not ask with AskUserQuestion: the user reads in the ${where} and picks there, or types their own answer in the chat. The presenting \`review_update\` is the last thing in the turn.`,
+    `- Do not open the file or diff pane (\`mcp__ccd_view__show_pane\`) for an issue, even when a review skill says to: the ${where} shows the code and the diffs. Open a pane only when the user asks for it.`,
+    '- After a pick: implement it, mark the issue fixed, skipped or backend with a short note, then present the next one.',
+    '- Review instructions are additive. The bundled `default-instructions.md` always applies; on top come `~/.claude/pr-review.md` and the repository\'s `.claude/pr-review.md` when they exist, then a skill or file the user named. They decide what to check, never how the review is shown or asked.',
+  ]
+    .filter(line => line !== null)
+    .join('\n')
+}
 
 /** The prompt that starts a review: the workflow skill plus the instructions named, if any. */
 function reviewPrompt(named: string | undefined, target: string): string {
@@ -445,6 +466,21 @@ const quietLine = (E: ElementTable, r: Review, tool: string, input: Raw) => {
 }
 
 
+// Under T3 the review lives with the card server, and $.state dies with T3's process per turn:
+// whether a review runs is read off the card tools' results and kept per chat in the store.
+const RUNNING = 'cardRunning'
+async function cardIsRunning($: EngineInterface): Promise<boolean> {
+  const all = ((await $.store.get(RUNNING)) ?? {}) as Record<string, boolean>
+  return all[await $.session.id()] === true
+}
+async function setCardRunning($: EngineInterface, isRunning: boolean) {
+  const all = ((await $.store.get(RUNNING)) ?? {}) as Record<string, boolean>
+  const id = await $.session.id()
+  const { [id]: _, ...rest } = all
+  // Only running chats are kept, so the store doesn't grow with every chat ever reviewed.
+  await $.store.set(RUNNING, isRunning ? { ...rest, [id]: true } : rest)
+}
+
 // ---------- the mod ----------
 
 export const register: Register = on => {
@@ -539,10 +575,18 @@ export const register: Register = on => {
   // instructions it names (a skill, a .md file) or the bundled default.
   on('command.run', { command: 'pr-review-hud' }, async ($, e) => {
     const args = String(e.args ?? '').trim()
+    const card = await cardPrefix($)
     if (args === 'clear') {
       await update($, review, () => null)
       await $.ui.close({ id: PANE })
+      if (card) await $.tool.call({ tool: `${card}review_clear` } as never).catch(() => undefined)
       return { text: 'PR review HUD cleared.' }
+    }
+    if (args === 'open' && card) {
+      // No pane in T3: the overview is a card, drawn by a review_start call.
+      const text = 'Show the PR review overview card again: call `' + card + 'review_start` with the current review\'s `pr` and `title` only (the issues and their statuses are kept).'
+      $.clock.after(50, () => void $.prompt.submit({ text }))
+      return { text: 'Showing the PR review card…' }
     }
     if (args === 'open') {
       await $.ui.open({ id: PANE, title: TITLE })
@@ -555,7 +599,7 @@ export const register: Register = on => {
     const text = reviewPrompt(named, target)
     // Not from inside this hook: the prompt would wait on the turn the command holds.
     $.clock.after(50, () => void $.prompt.submit({ text }))
-    await $.ui.open({ id: PANE, title: TITLE })
+    if (!card) await $.ui.open({ id: PANE, title: TITLE })
     return {
       text: `PR review started${target === '' ? '' : ` for ${target}`}, with ${
         named === undefined ? 'the default instructions' : named.replace(/^:/, '')
@@ -567,14 +611,16 @@ export const register: Register = on => {
     const named = e.command === undefined ? NAMED_FORM.exec(e.text.trim()) : null
     const text =
       named !== null && named[1] !== 'review' ? reviewPrompt(`:${named[1]}`, (named[2] ?? '').trim()) : e.text
-    const r = await read($, review)
-    const isRunning = r !== null && r.phase !== 'done'
+    const card = await cardPrefix($)
     const isStarting = text.includes('`pr-review-hud:review`')
+    const isRunning = card ? await cardIsRunning($) : (r => r !== null && r.phase !== 'done')(await read($, review))
     if (!isRunning && !isStarting) return text === e.text ? next(e) : next({ ...e, text })
-    return next({ ...e, text, context: [...(e.context ?? []), CONTRACT] })
+    return next({ ...e, text, context: [...(e.context ?? []), contract(card)] })
   })
 
   on('tool.call', { tool: START }, async ($, e) => {
+    const card = await cardPrefix($)
+    if (card) return { deny: `In T3 Code the review is drawn as cards: call ${card}review_start with the same input.` }
     const r = e as unknown as Raw
     const pr = str(r.pr)
     const title = str(r.title)
@@ -619,6 +665,8 @@ export const register: Register = on => {
   })
 
   on('tool.call', { tool: UPDATE }, async ($, e) => {
+    const card = await cardPrefix($)
+    if (card) return { deny: `In T3 Code the review is drawn as cards: call ${card}review_update with the same input.` }
     const r = e as unknown as Raw
     const existing = await read($, review)
     if (existing === null) return { deny: 'No review in the HUD yet: call review_start first.' }
@@ -696,6 +744,21 @@ export const register: Register = on => {
 
     const warn = unknownIds.length > 0 ? ` (unknown ids: ${unknownIds.join(', ')})` : ''
     return { result: (next === null ? 'HUD updated.' : summary(next)) + warn }
+  })
+
+  // T3: follow the card tools' calls to know when a review runs (for the rules sent with each prompt).
+  on('tool.call', async ($, e, next) => {
+    const ran = await next(e)
+    if (!e.tool.startsWith(CARD) || ran.deny !== undefined || ran.isError) return ran
+    const name = e.tool.slice(CARD.length)
+    if (name === 'review_clear') await setCardRunning($, false)
+    else if (name === 'review_start' || name === 'review_update') {
+      // The server's summary line names the phase: "HUD: PR #12 · Walkthrough · …".
+      const content = (ran.result as { content?: { type: string; text?: string }[] } | undefined)?.content
+      const text = ran.text ?? content?.find(c => c.type === 'text')?.text ?? ''
+      await setCardRunning($, /· (Fetching PR|Reviewing|Walkthrough) ·/.test(text))
+    }
+    return ran
   })
 
   // ---------- drawing ----------
