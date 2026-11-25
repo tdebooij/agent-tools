@@ -318,13 +318,16 @@ function overview(r) {
 async function pick(issue, label) {
   if (sending || !label.trim()) return;
   sending = true; sendError = ''; draw();
+  const text = `Issue ${issue.id}: ${label.trim()}`;
+  // Kept first, so every card shows the pick: the message starts a turn, and with it maybe a fresh server process.
   try {
-    // The pick goes to the chat as the user's own message; the server keeps it so every card shows it.
-    await request('ui/message', { role: 'user', content: [{ type: 'text', text: `Issue ${issue.id}: ${label.trim()}` }] });
     const kept = await callTool('review_pick', { issueId: issue.id, label: label.trim() });
     live = kept.structuredContent?.review ?? live;
+  } catch { /* the pick still goes to the chat; only the other cards miss it */ }
+  try {
+    await request('ui/message', { role: 'user', content: [{ type: 'text', text }] });
   } catch (err) {
-    sendError = `Could not send the pick (${err.message}). Type it in the chat: “Issue ${issue.id}: ${label.trim()}”`;
+    sendError = `Could not send the pick (${err.message}). Type it in the chat: “${text}”`;
   } finally { sending = false; draw(); }
 }
 
@@ -420,6 +423,12 @@ window.addEventListener('message', e => {
 });
 // A card scrolled back into view after other cards changed the review: bring its statuses up to date.
 document.addEventListener('visibilitychange', () => { if (!document.hidden && call) refresh(); });
+// In an iframe the implicit root is the top-level viewport: this fires as the card scrolls into view.
+let wasVisible = true;
+new IntersectionObserver(([entry]) => {
+  if (entry.isIntersecting && !wasVisible && call) refresh();
+  wasVisible = entry.isIntersecting;
+}).observe(document.body);
 
 try {
   const host = await request('ui/initialize', { appInfo: { name: 'pr-review-hud', version: '0.4.0' }, appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] }, protocolVersion: '2026-01-26' });
