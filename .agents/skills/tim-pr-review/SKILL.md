@@ -1,16 +1,22 @@
 ---
 name: tim-pr-review
-description: "Tim's PR review points: check a pull request against the 9to5-web-dev skill's conventions plus general correctness, security, overengineering and missing backend support. Review instructions for the pr-review-hud plugin (`/pr-review-hud :tim-pr-review <PR>`). Use when Tim asks to review a PR, says '/tim-pr-review', or asks to check a branch/PR against 9to5-web-dev standards."
+description: "Tim's PR review points: check a pull request against the 9to5-web-dev skill's conventions plus general correctness, security, overengineering and missing backend support. Review instructions for the pr-review-hud plugin; runs it as the HUD in Claude Code and as cards in T3 Code and Codex (`/pr-review-hud :tim-pr-review <PR>`). Use when Tim asks to review a PR, says '/tim-pr-review', or asks to check a branch/PR against 9to5-web-dev standards."
 ---
 
 # Tim's PR review points
 
-These are **review points**: what to check in a pull request. How the review is run and shown (verdict, one issue at a time, fix options with diffs, the HUD) belongs to the `pr-review-hud` plugin.
+These are **review points**: what to check in a pull request. How the review is run and shown (verdict, one issue at a time, fix options with diffs, the HUD or the cards) belongs to the `pr-review-hud` plugin.
 
 ## How to run
 
-- **With the pr-review-hud plugin** (the skill `pr-review-hud:review` is available): load `pr-review-hud:review` and follow it, with this skill as the review instructions for its step 0. That is the same as `/pr-review-hud :tim-pr-review <PR>`.
-- **Without it**: review with the points below, then present the findings one at a time, most severe first, each with what's wrong (file:line, why it matters), how to fix it, and 2-3 fix options. Wait for Tim's choice before implementing and moving on.
+Run the review with the `pr-review-hud` workflow, with this skill as its review instructions (its step 0). Pick the one this host has, checking in this order:
+
+1. **T3 Code**: the tools `mcp__plugin_pr-review-hud_review-card__review_start` and `…__review_update` are available. Load the skill `pr-review-hud:review` and follow it, calling those card tools (each call draws a card in the chat).
+2. **Claude Code** (terminal or desktop app): the tools `mcp__pr-review-hud__review_start` and `…__review_update` are available. Load the skill `pr-review-hud:review` and follow it; the mod draws the HUD. This is the same as `/pr-review-hud :tim-pr-review <PR>`.
+3. **Codex**: the PR Review HUD plugin's skill `pr-review-hud` and its `review_start` / `review_update` tools are available. Load that skill and follow it; the review is drawn as cards.
+4. **None of these**: review with the points below, then present the findings one at a time, most severe first, each with what's wrong (file:line, why it matters), how to fix it, and 2-3 fix options. Wait for Tim's choice before implementing and moving on.
+
+Tool names, not the app's name, decide: some tools may still be connecting at the start of a turn, so search for them (ToolSearch, or the host's tool search) before falling back to 4.
 
 ## Target
 

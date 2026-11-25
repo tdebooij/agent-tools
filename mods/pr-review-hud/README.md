@@ -25,7 +25,7 @@ T3 Code runs Claude Code through the Agent SDK and draws no side pane or bar, bu
 - **One card per issue**: what's wrong, the code, how to fix it, and each option with its diff (side by side when the card is wide, stacked when narrow, or pinned with the toggle). Click an option, press its number, or type your own answer in the card: it goes to the chat as your message. **Full screen** gives a long diff room.
 - Earlier issue cards update to show what you picked and how the issue ended (fixed, skipped, for the backend team).
 
-The plugin ships the card's server in `t3-card/` as the `review-card` MCP server. It lists its tools only when `CLAUDE_CODE_ENTRYPOINT` is `t3-code`, so the terminal and desktop app never see them and keep the HUD. The review is kept per working folder in `~/.claude/pr-review-hud/t3/`, since T3 starts a fresh process for each turn. `/pr-review-hud open` asks for the overview card again; `clear` forgets the review.
+The plugin ships the card's server in `t3-card/` as the `review-card` MCP server. It lists its tools only when `CLAUDE_CODE_ENTRYPOINT` is `t3-code`, so the terminal and desktop app never see them and keep the HUD. The review is kept per working folder in `~/.local/state/pr-review-hud/reviews/`, since T3 starts a fresh process for each turn. `/pr-review-hud open` asks for the overview card again; `clear` forgets the review.
 
 ## Install
 

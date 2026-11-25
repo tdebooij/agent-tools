@@ -16,7 +16,7 @@ Skills live in `.agents/skills/<name>/` inside a project, or globally in `~/.age
 
 | Skill | Description | Install |
 |-------|-------------|---------|
-| `tim-pr-review` | Tim's PR review points: the `9to5-web-dev` conventions plus correctness, security, overengineering and missing backend support. Review instructions for the `pr-review-hud` mod: `/pr-review-hud :tim-pr-review <PR>`. | `npx skills add tdebooij/agent-tools@tim-pr-review` |
+| `tim-pr-review` | Tim's PR review points: the `9to5-web-dev` conventions plus correctness, security, overengineering and missing backend support. Run it as-is: it starts the `pr-review-hud` review that fits the host (the HUD in Claude Code, cards in T3 Code and Codex). | `npx skills add tdebooij/agent-tools@tim-pr-review` |
 
 > New skills added to this repo will appear here.
 
@@ -49,6 +49,8 @@ Update installed mods with `claude plugin marketplace update agent-tools`, then 
 codex plugin marketplace add tdebooij/agent-tools
 codex plugin add harvest-live@agent-tools
 ```
+
+[PR Review HUD](plugins/pr-review-hud) runs an interactive PR review as cards in the chat: a verdict, then one issue at a time with its diffs and one button per fix option. It's the card the `pr-review-hud` mod shows in T3 Code. Add it with `codex plugin add pr-review-hud@agent-tools`.
 
 [Deploy Confetti](plugins/deploy-confetti) celebrates a confirmed production rollout with emoji Codex picks for that release. The plugin README includes installation and hook setup.
 

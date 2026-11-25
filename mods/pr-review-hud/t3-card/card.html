@@ -435,5 +435,5 @@ try {
   updateHost(host.hostContext);
   post({ method: 'ui/notifications/initialized', params: {} });
   new ResizeObserver(() => post({ method: 'ui/notifications/size-changed', params: { height: Math.ceil(document.body.getBoundingClientRect().height) } })).observe(document.body);
-} catch { root.replaceChildren(h('p', { class: 'muted small' }, 'Open this review in T3 Code.')); }
+} catch { root.replaceChildren(h('p', { class: 'muted small' }, 'Open this review in T3 Code or Codex.')); }
 </script></body></html>

@@ -1,5 +1,5 @@
-// The review the T3 card shows: the same rules as the mod's own tools (hooks/register.tsx),
-// kept in a file per working folder, since T3 Code starts a fresh process for each turn.
+// The review the card shows (T3 Code, Codex): the same rules as the Claude mod's own tools
+// (hooks/register.tsx), kept in a file per working folder, since T3 Code starts a fresh process for each turn.
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -18,7 +18,8 @@ const obj = v => (typeof v === 'object' && v !== null && !Array.isArray(v) ? v :
 
 // ---------- storage ----------
 
-const dataDir = () => process.env.PR_REVIEW_HUD_DATA || join(homedir(), '.claude', 'pr-review-hud', 't3');
+// Shared by the hosts that draw the card (T3 Code, Codex): XDG state, not tied to either.
+const dataDir = () => process.env.PR_REVIEW_HUD_DATA || join(process.env.XDG_STATE_HOME || join(homedir(), '.local', 'state'), 'pr-review-hud', 'reviews');
 const fileFor = folder => join(dataDir(), createHash('sha256').update(folder).digest('hex').slice(0, 16) + '.json');
 
 export function load(folder = process.cwd()) {

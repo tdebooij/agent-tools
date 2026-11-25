@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>PR review</title>
+<style>
+:root{color-scheme:light dark;
+  --surface:#fffdf9;--ink:#29261f;--muted:#6a6358;--line:#ddd5c8;--wash:#f5f1ea;--code:#faf8f4;
+  --accent:#b4501f;--on:#fff;
+  --blocking:#b3261e;--major:#94600a;--minor:#2d5f9a;--ok:#2f7346;--skip:#7a736a;--backend:#6c4bb4;
+  --add-bg:#e5f4e7;--add-ink:#1f5a2f;--del-bg:#fbe7e5;--del-ink:#8a2419;--hunk:#ece7de;
+  font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:1px;color:var(--ink);background:var(--surface)}
+main{padding:14px 16px;container-type:inline-size}
+h1,h2,h3,p,ul{margin:0}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.muted{color:var(--muted)}.small{font-size:.85rem}
+.label{font-size:.78rem;font-weight:650;letter-spacing:.02em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+h1{font-size:1.08rem;line-height:1.35;letter-spacing:-.01em}
+h2{font-size:1rem;line-height:1.35}
+a{color:var(--accent)}
+code,.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em}
+:not(pre)>code{background:var(--wash);padding:.05em .3em;border-radius:4px}
+.md p+p,.md p+ul,.md ul+p{margin-top:6px}.md ul{padding-left:1.2em}
+
+.sev{font-size:.78rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+.sev.blocking{color:var(--blocking)}.sev.major{color:var(--major)}.sev.minor{color:var(--minor)}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:.85rem}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.blocking{color:var(--blocking)}.major{color:var(--major)}.minor{color:var(--minor)}
+
+.verdict{border:1px solid currentColor;border-radius:10px;padding:9px 12px}
+.verdict strong{display:block}.verdict p{color:var(--ink)}
+.verdict.ready{color:var(--ok)}.verdict.fix-issues{color:var(--major)}.verdict.redo{color:var(--blocking);border-width:2px}
+
+.bar{height:6px;border-radius:3px;background:var(--wash);overflow:hidden}.bar>span{display:block;height:100%;background:var(--ok)}
+.issues{list-style:none;padding:0;display:flex;flex-direction:column;gap:3px}
+.issues li{display:grid;grid-template-columns:1.2em 5.2em minmax(0,1fr);gap:6px;align-items:baseline;font-size:.92rem}
+.issues .done{color:var(--muted)}.issues .fixed .t{text-decoration:line-through}
+.issues .now .t{font-weight:650}
+.st{text-align:center}.st.fixed{color:var(--ok)}.st.skipped{color:var(--skip)}.st.backend{color:var(--backend)}
+
+.steps{display:flex;gap:4px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.steps span.past{color:var(--ok)}.steps span.now{color:var(--accent);font-weight:650}
+
+.issue-head{border-left:3px solid currentColor;padding-left:10px}.issue-head h2,.issue-head p{color:var(--ink)}.issue-head p.muted{color:var(--muted)}
+.code{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--code)}
+.code .path{font-size:.8rem;color:var(--muted);padding:5px 10px;border-bottom:1px solid var(--line);background:var(--wash);overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+table.lines{border-collapse:collapse;width:100%;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55}
+table.lines td{padding:0 8px;vertical-align:top;white-space:pre}
+table.lines td.n{width:1%;text-align:right;color:var(--muted);user-select:none;padding-right:6px}
+table.lines td.s{width:1%;user-select:none;padding:0 2px;color:var(--muted)}
+tr.add td{background:var(--add-bg);color:var(--add-ink)}tr.del td{background:var(--del-bg);color:var(--del-ink)}
+td.add{background:var(--add-bg);color:var(--add-ink)}td.del{background:var(--del-bg);color:var(--del-ink)}td.gap{background:var(--wash)}
+tr.hunk td{background:var(--hunk);color:var(--muted);font-size:11.5px}
+table.split td.c{width:50%}table.split td.n.r{border-left:1px solid var(--line)}
+
+/* Diff layout: side by side when the card is wide enough, unless the user pinned one. */
+.diff .split{display:none}
+@container (min-width:720px){[data-layout=auto] .diff .split{display:table}[data-layout=auto] .diff .unified{display:none}}
+[data-layout=split] .diff .split{display:table}[data-layout=split] .diff .unified{display:none}
+
+.option{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.option.rec{border-color:var(--accent)}
+.rec-tag{font-size:.78rem;color:var(--accent);font-weight:650}
+button{cursor:pointer;font:600 .9rem system-ui,-apple-system,sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:8px;padding:7px 13px;min-height:36px}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on)}
+button.quiet{border-color:transparent;color:var(--muted);font-weight:500;padding:4px 8px;min-height:30px}
+button[aria-pressed=true]{background:var(--wash);color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}button:hover:enabled{filter:brightness(.95)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+form.own{display:flex;gap:8px}
+form.own input{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-height:36px}
+.picked{font-weight:650;color:var(--accent)}.picked.fixed{color:var(--ok)}.picked.skipped{color:var(--skip)}.picked.backend{color:var(--backend)}
+.line-view{display:flex;flex-direction:column;gap:2px;font-size:.9rem}
+.error{color:var(--blocking)}
+details.opts>summary{cursor:pointer;color:var(--muted);font-size:.88rem}
+[hidden]{display:none!important}
+</style>
+<style id="dark-palette" media="(prefers-color-scheme: dark)">
+:root{--surface:#1f1d1a;--ink:#f3ede3;--muted:#b9b0a3;--line:#4a443c;--wash:#2d2a25;--code:#191714;
+  --accent:#f0956a;--on:#2b1208;
+  --blocking:#ff8a80;--major:#f2c063;--minor:#8cb8f2;--ok:#8fd19e;--skip:#a59d92;--backend:#c3a8ff;
+  --add-bg:#1d3324;--add-ink:#b4e8c0;--del-bg:#3d1f1c;--del-ink:#ffc2ba;--hunk:#2a2722}
+</style>
+</head><body><main id="root" data-layout="auto" aria-live="polite"><p class="muted small">Loading the review…</p></main>
+<script type="module">
+// ---------- theme ----------
+let hostTheme;
+function applyTheme() {
+  const scheme = hostTheme || 'light dark';
+  document.documentElement.style.colorScheme = scheme;
+  document.querySelector('meta[name="color-scheme"]').content = scheme;
+  document.getElementById('dark-palette').media = hostTheme === 'dark' ? 'all' : hostTheme === 'light' ? 'not all' : '(prefers-color-scheme: dark)';
+}
+function updateHost(context) {
+  if (context?.theme === 'light' || context?.theme === 'dark') { hostTheme = context.theme; applyTheme(); }
+  if (context?.displayMode) displayMode = context.displayMode;
+  if (Array.isArray(context?.availableDisplayModes)) modes = context.availableDisplayModes;
+}
+
+// ---------- host bridge (MCP Apps) ----------
+const pending = new Map();
+let sequence = 0;
+const hostOrigin = document.referrer ? new URL(document.referrer).origin : '';
+const post = message => parent.postMessage({ jsonrpc: '2.0', ...message }, hostOrigin && hostOrigin !== 'null' ? hostOrigin : '*');
+function request(method, params) {
+  return new Promise((resolve, reject) => {
+    const id = ++sequence;
+    const timeout = setTimeout(() => { pending.delete(id); reject(new Error('The host did not reply.')); }, 30000);
+    pending.set(id, msg => { clearTimeout(timeout); msg.error ? reject(new Error(msg.error.message)) : resolve(msg.result); });
+    post({ id, method, params });
+  });
+}
+const callTool = (name, args = {}) => request('tools/call', { name, arguments: args });
+
+// ---------- state ----------
+const SEV = ['blocking', 'major', 'minor'];
+const STATUS_ICON = { open: '●', fixed: '✓', skipped: '–', backend: '↗' };
+const STATUS_WORD = { fixed: 'Fixed', skipped: 'Skipped', backend: 'For the backend team' };
+const VERDICT = { ready: ['✓', 'Ready to merge'], 'fix-issues': ['⚠', 'Fix issues first'], redo: ['⛔', 'Better redone'] };
+const PHASES = [['fetching', 'Fetching PR'], ['reviewing', 'Reviewing'], ['walkthrough', 'Walkthrough'], ['done', 'Done']];
+let call = null;      // what this card's tool call returned: { view, review, issueId, settled, done }
+let live = null;      // the review as it stands now, from review_state
+let sending = false, sendError = '', displayMode = 'inline', modes = [];
+const root = document.getElementById('root');
+
+// The card shows its own call, with statuses and picks brought up to date from the server.
+function current() {
+  const base = call?.review;
+  if (!base) return null;
+  if (!live || live.pr !== base.pr) return base;
+  return { ...base, phase: live.phase, verdict: live.verdict ?? base.verdict, verdictReason: live.verdictReason ?? base.verdictReason,
+    currentId: live.currentId,
+    issues: base.issues.map(i => { const now = live.issues.find(x => x.id === i.id); return now ? { ...i, status: now.status, note: now.note, decision: now.decision } : i; })
+      .concat(call.view === 'overview' ? live.issues.filter(x => !base.issues.some(i => i.id === x.id)) : []) };
+}
+async function refresh() {
+  try { live = (await callTool('review_state')).structuredContent?.review ?? null; draw(); } catch { /* the card's own data still stands */ }
+}
+
+// ---------- small builders ----------
+function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'text') el.textContent = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== false) el.append(kid instanceof Node ? kid : String(kid));
+  return el;
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+// Just enough Markdown for review texts: paragraphs, "- " lists, `code`, **bold**, *italic*, [links](https://…).
+function inline(s) {
+  const parts = [];
+  let out = esc(s).replace(/`([^`]+)`/g, (_, c) => { parts.push(`<code>${c}</code>`); return `\u0000${parts.length - 1}\u0000`; });
+  out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, t, u) => `<a href="${u}" data-link>${t}</a>`);
+  return out.replace(/\u0000(\d+)\u0000/g, (_, n) => parts[n]);
+}
+function md(text) {
+  const box = h('div', { class: 'md' });
+  let html = '';
+  for (const block of String(text || '—').split(/\n\s*\n/)) {
+    const lines = block.split('\n');
+    if (lines.every(l => /^\s*[-*] /.test(l))) html += '<ul>' + lines.map(l => `<li>${inline(l.replace(/^\s*[-*] /, ''))}</li>`).join('') + '</ul>';
+    else html += `<p>${lines.map(inline).join('<br>')}</p>`;
+  }
+  box.innerHTML = html;
+  return box;
+}
+document.addEventListener('click', async e => {
+  const a = e.target.closest?.('a[data-link], a[data-pr]');
+  if (!a) return;
+  e.preventDefault();
+  try { await request('ui/open-link', { url: a.href }); } catch { /* the link text stays readable */ }
+});
+
+const fileRef = i => i.file ? `${i.file}${i.line !== undefined ? `:${i.line}` : ''}` : '';
+
+// ---------- code and diffs ----------
+function codeBlock(snippet, fallbackPath, fallbackLine) {
+  const start = snippet.startLine ?? fallbackLine ?? 1;
+  const path = snippet.path ?? fallbackPath;
+  const rows = snippet.source.replace(/\n$/, '').split('\n').map((l, n) => h('tr', {}, h('td', { class: 'n', text: start + n }), h('td', { class: 'c', text: l })));
+  return h('div', { class: 'code' }, path && h('div', { class: 'path', text: `${path}${snippet.startLine ? `:${start}` : ''}` }),
+    h('div', { class: 'scroll' }, h('table', { class: 'lines' }, h('tbody', {}, rows))));
+}
+
+function parseDiff(text) {
+  const hunks = [];
+  // `left` counts the lines a hunk header announced; once both run out, what follows is headers again.
+  let hunk = null, oldNo = 0, newNo = 0, left = null;
+  for (const raw of text.replace(/\n$/, '').split('\n')) {
+    const m = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/.exec(raw);
+    if (m) {
+      oldNo = +m[1]; newNo = +m[3]; left = { old: m[2] === undefined ? 1 : +m[2], new: m[4] === undefined ? 1 : +m[4] };
+      hunk = { head: raw, lines: [] }; hunks.push(hunk); continue;
+    }
+    const isDone = left !== null && left.old <= 0 && left.new <= 0;
+    if ((!hunk || isDone) && /^(diff |index |--- |\+\+\+ |new file|deleted file|similarity |rename |old mode|new mode)/.test(raw)) { hunk = isDone ? null : hunk; continue; }
+    if (raw.startsWith('\\')) continue;
+    if (!hunk) { hunk = { head: null, lines: [] }; hunks.push(hunk); oldNo = newNo = 1; left = null; }
+    const kind = raw[0] === '+' ? 'add' : raw[0] === '-' ? 'del' : 'ctx';
+    const body = kind === 'ctx' && raw[0] !== ' ' ? raw : raw.slice(1);
+    if (left) { if (kind !== 'add') left.old--; if (kind !== 'del') left.new--; }
+    hunk.lines.push({ kind, text: body, old: kind === 'add' ? null : oldNo++, new: kind === 'del' ? null : newNo++ });
+  }
+  return hunks;
+}
+
+function unifiedTable(hunks) {
+  const rows = [];
+  for (const hk of hunks) {
+    if (hk.head) rows.push(h('tr', { class: 'hunk' }, h('td', { colspan: 4, text: hk.head })));
+    for (const l of hk.lines) rows.push(h('tr', { class: l.kind === 'ctx' ? '' : l.kind },
+      h('td', { class: 'n', text: l.old ?? '' }), h('td', { class: 'n', text: l.new ?? '' }),
+      h('td', { class: 's', text: l.kind === 'add' ? '+' : l.kind === 'del' ? '−' : '' }), h('td', { class: 'c', text: l.text })));
+  }
+  return h('table', { class: 'lines unified' }, h('tbody', {}, rows));
+}
+
+// Side by side: a run of removed lines faces the run of added lines that follows it.
+function splitTable(hunks) {
+  const rows = [];
+  const cell = (l, side) => l
+    ? [h('td', { class: `n${side === 'r' ? ' r' : ''}`, text: (side === 'l' ? l.old : l.new) ?? '' }), h('td', { class: `c ${l.kind === 'ctx' ? '' : l.kind}`, text: l.text })]
+    : [h('td', { class: `n${side === 'r' ? ' r' : ''} gap` }), h('td', { class: 'c gap' })];
+  for (const hk of hunks) {
+    if (hk.head) rows.push(h('tr', { class: 'hunk' }, h('td', { colspan: 4, text: hk.head })));
+    const ls = hk.lines;
+    for (let i = 0; i < ls.length;) {
+      if (ls[i].kind === 'ctx') { rows.push(h('tr', {}, cell(ls[i], 'l'), cell(ls[i], 'r'))); i++; continue; }
+      const dels = [], adds = [];
+      while (i < ls.length && ls[i].kind === 'del') dels.push(ls[i++]);
+      while (i < ls.length && ls[i].kind === 'add') adds.push(ls[i++]);
+      for (let k = 0; k < Math.max(dels.length, adds.length); k++) rows.push(h('tr', {}, cell(dels[k], 'l'), cell(adds[k], 'r')));
+    }
+  }
+  return h('table', { class: 'lines split' }, h('tbody', {}, rows));
+}
+
+function diffBlock(text, path) {
+  const hunks = parseDiff(text);
+  const named = /^\+\+\+ (?:b\/)?(.+)$/m.exec(text)?.[1];
+  return h('div', { class: 'code diff' }, (named || path) && h('div', { class: 'path', text: named && named !== '/dev/null' ? named : path }),
+    h('div', { class: 'scroll' }, unifiedTable(hunks), splitTable(hunks)));
+}
+
+let layout = 'auto';
+try { const saved = localStorage.getItem('pr-review-hud.layout'); if (['auto', 'split', 'unified'].includes(saved)) layout = saved; } catch { /* storage can be off in a card */ }
+function layoutToggle() {
+  const set = value => { layout = value; root.dataset.layout = value; try { localStorage.setItem('pr-review-hud.layout', value); } catch {} draw(); };
+  const b = (value, label) => h('button', { class: 'quiet', type: 'button', 'aria-pressed': String(layout === value), onclick: () => set(value) }, label);
+  return h('div', { class: 'row', role: 'group', 'aria-label': 'Diff layout' }, h('span', { class: 'muted small' }, 'Diffs:'), b('auto', 'Auto'), b('split', 'Side by side'), b('unified', 'Stacked'));
+}
+
+// ---------- pieces of the review ----------
+function counts(r) {
+  if (!r.issues.length) return h('p', { class: 'chip', style: 'color:var(--ok)' }, '✓ No issues found');
+  const handled = r.issues.filter(i => i.status !== 'open').length;
+  return h('div', { class: 'stack', style: 'gap:6px' },
+    h('div', { class: 'row', style: 'gap:14px' }, SEV.map(s => {
+      const all = r.issues.filter(i => i.severity === s);
+      const done = all.filter(i => i.status !== 'open').length;
+      return h('span', { class: `chip ${all.length ? s : 'muted'}` }, h('span', { class: 'dot' }), `${all.length} ${s}${all.length && done ? ` (${done}✓)` : ''}`);
+    })),
+    h('div', { class: 'bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': r.issues.length, 'aria-valuenow': handled, 'aria-label': 'Issues handled' },
+      h('span', { style: `width:${(100 * handled / r.issues.length).toFixed(1)}%` })),
+    h('p', { class: 'muted small' }, `${handled} of ${r.issues.length} handled`));
+}
+
+function verdictBox(r) {
+  if (!r.verdict) return null;
+  const [icon, label] = VERDICT[r.verdict];
+  return h('div', { class: `verdict ${r.verdict}` }, h('strong', {}, `${icon} Verdict: ${label}`), r.verdictReason && h('p', {}, r.verdictReason));
+}
+
+function steps(r) {
+  const at = PHASES.findIndex(([p]) => p === r.phase);
+  return h('div', { class: 'steps' }, PHASES.map(([p, label], i) => {
+    const past = i < at || r.phase === 'done', now = i === at && r.phase !== 'done';
+    return h('span', { class: past ? 'past' : now ? 'now' : '' }, `${past ? '●' : now ? '◉' : '○'} ${label}${i < PHASES.length - 1 ? ' ─' : ''}`);
+  }));
+}
+
+function issueList(r) {
+  return h('ul', { class: 'issues' }, r.issues.map(i => {
+    const isNow = i.id === r.currentId && i.status === 'open' && r.phase === 'walkthrough';
+    return h('li', { class: `${i.status} ${i.status !== 'open' ? 'done' : ''} ${isNow ? 'now' : ''}` },
+      h('span', { class: `st ${i.status === 'open' ? i.severity : i.status}`, 'aria-label': i.status }, isNow ? '▶' : STATUS_ICON[i.status]),
+      h('span', { class: `sev ${i.severity}` }, i.severity),
+      h('span', {}, h('span', { class: 't' }, i.title), i.note && h('span', { class: 'muted' }, ` — ${i.note}`)));
+  }));
+}
+
+function title(r) {
+  const name = `PR ${r.pr} — ${r.title}`;
+  return h('h1', {}, r.url && /^https?:\/\//.test(r.url) ? h('a', { href: r.url, 'data-pr': true }, name) : name);
+}
+
+// ---------- views ----------
+function overview(r) {
+  return h('div', { class: 'stack' },
+    h('div', { class: 'stack', style: 'gap:4px' }, title(r), steps(r)),
+    r.problem && h('div', {}, h('p', { class: 'label' }, 'What this PR solves'), md(r.problem)),
+    r.approach && h('div', {}, h('p', { class: 'label' }, 'How'), md(r.approach)),
+    verdictBox(r),
+    r.phase !== 'fetching' && counts(r),
+    r.issues.length > 0 && issueList(r));
+}
+
+async function pick(issue, label) {
+  if (sending || !label.trim()) return;
+  sending = true; sendError = ''; draw();
+  const text = `Issue ${issue.id}: ${label.trim()}`;
+  // Kept first, so every card shows the pick: the message starts a turn, and with it maybe a fresh server process.
+  try {
+    const kept = await callTool('review_pick', { issueId: issue.id, label: label.trim() });
+    live = kept.structuredContent?.review ?? live;
+  } catch { /* the pick still goes to the chat; only the other cards miss it */ }
+  try {
+    await request('ui/message', { role: 'user', content: [{ type: 'text', text }] });
+  } catch (err) {
+    sendError = `Could not send the pick (${err.message}). Type it in the chat: “${text}”`;
+  } finally { sending = false; draw(); }
+}
+
+function issueView(r, issue) {
+  const index = r.issues.findIndex(i => i.id === issue.id);
+  const isOpen = issue.status === 'open';
+  const decided = issue.decision !== undefined || !isOpen;
+  const options = issue.options ?? [];
+
+  const outcome = decided && h('p', { class: `picked ${isOpen ? '' : issue.status}` },
+    isOpen ? `✓ Picked: ${issue.decision}` : `${STATUS_ICON[issue.status]} ${STATUS_WORD[issue.status]}${issue.decision ? `: ${issue.decision}` : ''}`,
+    !isOpen && issue.note && h('span', { class: 'muted', style: 'font-weight:400' }, ` — ${issue.note}`));
+
+  const optionCards = options.map((o, n) => h('div', { class: `option ${o.isRecommended ? 'rec' : ''}` },
+    h('div', { class: 'row' },
+      !decided && h('button', { type: 'button', class: o.isRecommended ? 'primary' : '', disabled: sending, onclick: () => pick(issue, o.label), 'aria-keyshortcuts': n < 9 ? String(n + 1) : undefined }, o.label),
+      decided && h('strong', {}, o.label),
+      o.isRecommended && h('span', { class: 'rec-tag' }, 'recommended')),
+    o.description && h('p', { class: 'muted small' }, o.description),
+    o.diff && diffBlock(o.diff, issue.file)));
+  const hasDiff = options.some(o => o.diff);
+
+  const own = !decided && h('form', { class: 'own', onsubmit: e => { e.preventDefault(); pick(issue, e.currentTarget.answer.value); } },
+    h('input', { name: 'answer', placeholder: 'Or type your own answer…', 'aria-label': 'Your own answer', disabled: sending, autocomplete: 'off' }),
+    h('button', { type: 'submit', disabled: sending }, 'Send'));
+
+  const canFull = modes.includes('fullscreen');
+  return h('div', { class: 'stack' },
+    h('div', { class: `issue-head ${issue.severity}` },
+      h('div', { class: 'row between' },
+        h('span', { class: `sev ${issue.severity}` }, `Issue ${index + 1}/${r.issues.length} · ${issue.severity}`),
+        canFull && h('button', { class: 'quiet', type: 'button', onclick: toggleFull }, displayMode === 'fullscreen' ? 'Close full screen' : 'Full screen')),
+      h('h2', {}, issue.title),
+      issue.file && h('p', { class: 'muted small mono' }, fileRef(issue))),
+    h('div', {}, h('p', { class: 'label' }, "What's wrong"), md(issue.what)),
+    issue.code && codeBlock(issue.code, issue.file, issue.line),
+    h('div', {}, h('p', { class: 'label' }, 'How to fix it'), md(issue.fix)),
+    outcome,
+    options.length > 0 && (decided
+      ? h('details', { class: 'opts' }, h('summary', {}, `The ${options.length} options`), h('div', { class: 'stack', style: 'margin-top:8px' }, optionCards))
+      : h('div', { class: 'stack' }, h('div', { class: 'row between' }, h('p', { class: 'label' }, 'Pick an option'), hasDiff && layoutToggle()), optionCards, own)),
+    sendError && h('p', { class: 'error small', role: 'alert' }, sendError));
+}
+
+function lineView(r) {
+  const lines = [];
+  if (call.view === 'line' && !call.settled?.length) lines.push(h('span', { class: 'muted' }, `PR ${r.pr} · ${PHASES.find(([p]) => p === r.phase)?.[1] ?? r.phase} — ${r.title}`));
+  for (const id of call.settled ?? []) {
+    const i = r.issues.find(x => x.id === id);
+    if (i) lines.push(h('span', { class: `st ${i.status}`, style: 'text-align:left' }, `${STATUS_ICON[i.status]} ${i.title}`, i.note && h('span', { class: 'muted' }, ` — ${i.note}`)));
+  }
+  return h('div', { class: 'line-view' }, lines);
+}
+
+async function toggleFull() {
+  try { displayMode = (await request('ui/request-display-mode', { mode: displayMode === 'fullscreen' ? 'inline' : 'fullscreen' })).mode; draw(); } catch { /* stays inline */ }
+}
+
+function draw() {
+  root.dataset.layout = layout;
+  const r = current();
+  if (!r) { root.replaceChildren(h('p', { class: 'muted small' }, 'No review in this card.')); return; }
+  const issue = call.view === 'issue' && r.issues.find(i => i.id === call.issueId);
+  const view = issue ? issueView(r, issue) : call.view === 'overview' ? overview(r) : lineView(r);
+  root.replaceChildren(view);
+}
+
+function render(result) {
+  if (!result?.structuredContent?.review) return;
+  call = result.structuredContent;
+  draw();
+  refresh();
+}
+
+// The digit keys pick an option while the card has focus, as in the HUD.
+document.addEventListener('keydown', e => {
+  if (e.target.closest?.('input,textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
+  const n = Number(e.key);
+  const r = current();
+  const issue = call?.view === 'issue' && r?.issues.find(i => i.id === call.issueId);
+  if (!issue || issue.status !== 'open' || issue.decision !== undefined || !(n >= 1 && n <= (issue.options?.length ?? 0))) return;
+  e.preventDefault();
+  pick(issue, issue.options[n - 1].label);
+});
+
+window.addEventListener('message', e => {
+  if (e.source !== parent || (hostOrigin && hostOrigin !== 'null' && e.origin !== hostOrigin) || e.data?.jsonrpc !== '2.0') return;
+  const msg = e.data;
+  if (pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); }
+  else if (msg.method === 'ui/notifications/tool-result') render(msg.params);
+  else if (msg.method === 'ui/notifications/host-context-changed') { updateHost(msg.params); draw(); }
+  else if (msg.method === 'ui/resource-teardown') post({ id: msg.id, result: {} });
+});
+// A card scrolled back into view after other cards changed the review: bring its statuses up to date.
+document.addEventListener('visibilitychange', () => { if (!document.hidden && call) refresh(); });
+// In an iframe the implicit root is the top-level viewport: this fires as the card scrolls into view.
+let wasVisible = true;
+new IntersectionObserver(([entry]) => {
+  if (entry.isIntersecting && !wasVisible && call) refresh();
+  wasVisible = entry.isIntersecting;
+}).observe(document.body);
+
+try {
+  const host = await request('ui/initialize', { appInfo: { name: 'pr-review-hud', version: '0.4.0' }, appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] }, protocolVersion: '2026-01-26' });
+  updateHost(host.hostContext);
+  post({ method: 'ui/notifications/initialized', params: {} });
+  new ResizeObserver(() => post({ method: 'ui/notifications/size-changed', params: { height: Math.ceil(document.body.getBoundingClientRect().height) } })).observe(document.body);
+} catch { root.replaceChildren(h('p', { class: 'muted small' }, 'Open this review in T3 Code or Codex.')); }
+</script></body></html>
