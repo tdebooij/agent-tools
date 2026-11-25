@@ -391,7 +391,10 @@ function draw() {
   const r = current();
   if (!r) { root.replaceChildren(h('p', { class: 'muted small' }, 'No review in this card.')); return; }
   const issue = call.view === 'issue' && r.issues.find(i => i.id === call.issueId);
-  const view = issue ? issueView(r, issue) : call.view === 'overview' ? overview(r) : lineView(r);
+  const view = issue ? issueView(r, issue)
+    : call.view === 'overview' ? overview(r)
+    : call.view === 'none' ? h('p', { class: 'muted small' }, `PR ${r.pr}: the overview is in the card above.`)
+    : lineView(r);
   root.replaceChildren(view);
 }
 

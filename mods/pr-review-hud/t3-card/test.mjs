@@ -112,3 +112,14 @@ test('review_update without a review asks for review_start first', withData(data
   assert.equal(res.result.isError, true);
   assert.match(res.result.content[0].text, /review_start first/);
 }));
+
+test('the same overview sent again draws no second overview card', withData(data => {
+  run([tool('review_start', { pr: '#7', title: 'Fix login', verdict: 'fix-issues', issues: ISSUES })], { data });
+  const [again] = run([tool('review_start', { pr: '#7', title: 'Fix login', verdict: 'fix-issues', issues: ISSUES, currentIssueId: '1' })], { data });
+  assert.equal(again.result.structuredContent.view, 'none');
+  assert.match(again.result.content[0].text, /review_update/);
+  const [open] = run([tool('review_start', { pr: '#7', title: 'Fix login' })], { data });
+  assert.equal(open.result.structuredContent.view, 'overview', '/pr-review-hud open still redraws it');
+  const [changed] = run([tool('review_start', { pr: '#7', title: 'Fix login', verdict: 'ready', issues: ISSUES })], { data });
+  assert.equal(changed.result.structuredContent.view, 'overview');
+}));

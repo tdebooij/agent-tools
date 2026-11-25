@@ -61,7 +61,8 @@ const tools = [
       'pr-review-hud: start or replace the review, drawn as a PR overview card in the chat. ' +
       'Call once when the target PR is resolved (phase "fetching", just pr + title), and again ' +
       'after reviewing with problem, approach, verdict, verdictReason and ALL issues sorted ' +
-      'blocking → major → minor (phase "walkthrough"). Issues with an id already shown keep their status.',
+      'blocking → major → minor (phase "walkthrough"). Issues with an id already shown keep their status. ' +
+      'Present issues with review_update, not with another review_start.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -80,7 +81,6 @@ const tools = [
         },
         verdictReason: { type: 'string', description: 'One line explaining the verdict.' },
         issues: { type: 'array', items: ISSUE },
-        currentIssueId: { type: 'string' },
       },
       required: ['pr', 'title'],
     },
@@ -165,6 +165,10 @@ const resource = {
 const text = t => [{ type: 'text', text: t }];
 const failed = message => ({ isError: true, content: text(message) });
 
+const OVERVIEW = ['pr', 'title', 'url', 'phase', 'problem', 'approach', 'verdict', 'verdictReason'];
+const overviewOf = r => JSON.stringify([OVERVIEW.map(k => r[k]), r.issues.map(i => [i.id, i.severity, i.title, i.file, i.line, i.what, i.fix, i.status])]);
+const sameOverview = (prev, next) => prev !== null && overviewOf(prev) === overviewOf(next);
+
 // What a card draws: `view` says which part of the review this call is about.
 function call(name, args) {
   const prev = load();
@@ -172,6 +176,10 @@ function call(name, args) {
     case 'review_start': {
       const out = start(prev, args);
       if (out.error) return failed(out.error);
+      // The same overview sent again (often to present the first issue) would draw a second, identical card.
+      if (Array.isArray(args.issues) && sameOverview(prev, out.review)) {
+        return { content: text(summary(prev) + ' · overview already shown: present issues with review_update.'), structuredContent: { view: 'none', review: prev } };
+      }
       save(out.review);
       const view = out.review.phase === 'fetching' && out.review.issues.length === 0 ? 'line' : 'overview';
       return { content: text(summary(out.review)), structuredContent: { view, review: out.review } };
