@@ -77,6 +77,29 @@ form.own input{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(-
 .error{color:var(--blocking)}
 details.opts>summary{cursor:pointer;color:var(--muted);font-size:.88rem}
 [hidden]{display:none!important}
+
+/* After a pick: the card is dimmed under a working note until Claude settles the issue. */
+.issue-card{position:relative}
+.veil{position:absolute;inset:-6px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;text-align:center;
+  background:color-mix(in srgb,var(--surface) 80%,transparent)}
+.veil strong{font-size:1rem}
+progress.spinner{appearance:none;width:30px;height:30px;border:0;border-radius:50%;
+  background:conic-gradient(var(--accent) 0 28%,var(--line) 0);
+  mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px));animation:spin 1.1s linear infinite}
+progress.spinner::-webkit-progress-bar,progress.spinner::-webkit-progress-value{display:none;background:none}
+progress.spinner::-moz-progress-bar{background:none}
+@keyframes spin{to{rotate:1turn}}
+@media (prefers-reduced-motion:reduce){progress.spinner{animation-duration:5s}}
+@media (forced-colors:active){progress.spinner{forced-color-adjust:none;background:conic-gradient(CanvasText 0 28%,Canvas 0)}}
+
+/* A settled issue folds to one line; it opens again on a click. */
+details.settled>summary{list-style:none;display:flex;align-items:baseline;gap:.6ch;cursor:pointer;font-size:.92rem}
+details.settled>summary::-webkit-details-marker{display:none}
+details.settled>summary::before{content:"▸";color:var(--muted);display:inline-block}
+details.settled[open]>summary::before{rotate:90deg}
+@media (prefers-reduced-motion:no-preference){details.settled>summary::before{transition:rotate .2s}}
+details.settled>summary .t{font-weight:650}
+details.settled[open]>summary{margin-bottom:12px}
 </style>
 <style id="dark-palette" media="(prefers-color-scheme: dark)">
 :root{--surface:#1f1d1a;--ink:#f3ede3;--muted:#b9b0a3;--line:#4a443c;--wash:#2d2a25;--code:#191714;
@@ -124,6 +147,8 @@ const PHASES = [['fetching', 'Fetching PR'], ['reviewing', 'Reviewing'], ['walkt
 let call = null;      // what this card's tool call returned: { view, review, issueId, settled, done }
 let live = null;      // the review as it stands now, from review_state
 let sending = false, sendError = '', displayMode = 'inline', modes = [];
+let expanded = false, veilHidden = false;   // the user's own toggles on this card
+let poll = null, pollUntil = 0;             // while Claude works on a pick, ask for the statuses
 const root = document.getElementById('root');
 
 // The card shows its own call, with statuses and picks brought up to date from the server.
@@ -355,7 +380,7 @@ function issueView(r, issue) {
     h('button', { type: 'submit', disabled: sending }, 'Send'));
 
   const canFull = modes.includes('fullscreen');
-  return h('div', { class: 'stack' },
+  const body = h('div', { class: 'stack' },
     h('div', { class: `issue-head ${issue.severity}` },
       h('div', { class: 'row between' },
         h('span', { class: `sev ${issue.severity}` }, `Issue ${index + 1}/${r.issues.length} · ${issue.severity}`),
@@ -370,6 +395,33 @@ function issueView(r, issue) {
       ? h('details', { class: 'opts' }, h('summary', {}, `The ${options.length} options`), h('div', { class: 'stack', style: 'margin-top:8px' }, optionCards))
       : h('div', { class: 'stack' }, h('div', { class: 'row between' }, h('p', { class: 'label' }, 'Pick an option'), hasDiff && layoutToggle()), optionCards, own)),
     sendError && h('p', { class: 'error small', role: 'alert' }, sendError));
+
+  // Settled: one line that opens to the whole issue again.
+  if (!isOpen) {
+    return h('details', { class: 'settled', open: expanded, ontoggle: e => { expanded = e.currentTarget.open; } },
+      h('summary', {},
+        h('span', { class: `st ${issue.status}` }, STATUS_ICON[issue.status]),
+        h('span', {}, h('span', { class: 't' }, `Issue ${index + 1} · ${issue.title}`),
+          h('span', { class: 'muted' }, ` — ${STATUS_WORD[issue.status]}${issue.note ? `: ${issue.note}` : ''}`))),
+      body);
+  }
+  if (!isWorking(r, issue) || veilHidden) return body;
+  body.inert = true;
+  return h('div', { class: 'issue-card', 'aria-busy': 'true' }, body,
+    h('div', { class: 'veil', role: 'status' },
+      h('progress', { class: 'spinner', 'aria-label': 'Working on this issue' }),
+      h('strong', {}, sending ? 'Sending your pick…' : 'Working on it…'),
+      h('span', { class: 'muted small' }, issue.decision ?? ''),
+      !sending && h('button', { class: 'quiet', type: 'button', onclick: () => { veilHidden = true; draw(); } }, 'Show the issue')));
+}
+
+// Picked and not yet settled, while the review is still on this issue.
+const isWorking = (r, issue) => issue.status === 'open' && r.phase !== 'done' && (sending || (issue.decision !== undefined && (!r.currentId || r.currentId === issue.id)));
+
+// Ask for the statuses every few seconds while the card shows work in progress; give up after 15 minutes.
+function keepPolling(on) {
+  if (on && !poll) { pollUntil = Date.now() + 15 * 60_000; poll = setInterval(() => (Date.now() > pollUntil ? keepPolling(false) : refresh()), 2500); }
+  else if (!on && poll) { clearInterval(poll); poll = null; }
 }
 
 function lineView(r) {
@@ -396,6 +448,7 @@ function draw() {
     : call.view === 'none' ? h('p', { class: 'muted small' }, `PR ${r.pr}: the overview is in the card above.`)
     : lineView(r);
   root.replaceChildren(view);
+  keepPolling(Boolean(issue && isWorking(r, issue)) && !sending);
 }
 
 function render(result) {
