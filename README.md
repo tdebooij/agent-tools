@@ -17,6 +17,7 @@ Skills live in `.agents/skills/<name>/` inside a project, or globally in `~/.age
 | Skill | Description | Install |
 |-------|-------------|---------|
 | `tim-pr-review` | Tim's PR review points: the `9to5-web-dev` conventions plus correctness, security, overengineering and missing backend support. Review instructions for the `pr-review-hud` mod: `/pr-review-hud :tim-pr-review <PR>`. | `npx skills add tdebooij/agent-tools@tim-pr-review` |
+| `standup` | Short standup of your last working day (skips weekends and days off) from Harvest, GitHub and Claude/Codex chats, as a markdown checklist in `~/standups/`. Merged PRs and closed issues come pre-ticked; unticked items carry over to the next standup. | `npx skills add tdebooij/agent-tools@standup` |
 
 > New skills added to this repo will appear here.
 
