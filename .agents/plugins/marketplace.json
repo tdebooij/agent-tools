@@ -1,15 +1,44 @@
 {
   "name": "agent-tools",
-  "interface": {"displayName": "Agent Tools"},
-  "plugins": [{
-    "name": "deploy-confetti",
-    "source": {"source": "local", "path": "./plugins/deploy-confetti"},
-    "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
-    "category": "Developer Tools"
-  }, {
-    "name": "harvest-live",
-    "source": {"source": "local", "path": "./plugins/harvest-live"},
-    "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
-    "category": "Productivity"
-  }]
+  "interface": {
+    "displayName": "Agent Tools"
+  },
+  "plugins": [
+    {
+      "name": "deploy-confetti",
+      "source": {
+        "source": "local",
+        "path": "./plugins/deploy-confetti"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "harvest-live",
+      "source": {
+        "source": "local",
+        "path": "./plugins/harvest-live"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "pr-review-hud",
+      "source": {
+        "source": "local",
+        "path": "./plugins/pr-review-hud"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
 }

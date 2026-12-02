@@ -18,6 +18,8 @@ Keep it in sync with the two tools at every step. They are cheap; call them alon
 - `mcp__pr-review-hud__review_start`: start or replace the review.
 - `mcp__pr-review-hud__review_update`: current issue, statuses, phase.
 
+In T3 Code the same two tools come from the plugin's card server, as `mcp__plugin_pr-review-hud_review-card__review_start` and `…__review_update`, with the same input. Each call draws a card in the chat: `review_start` the PR overview, a presenting `review_update` the issue with its code, diffs and one button per option. The user's click arrives as their next message, as in the HUD. Use those names there; the `mcp__pr-review-hud__*` tools refuse and say so. Everything below holds as written, with "the HUD" meaning the cards.
+
 If those tools aren't available (mod not loaded), run the same review and use the "Without the HUD" steps.
 
 ## 0. Load the review instructions
@@ -59,7 +61,7 @@ Classify each finding (unless the instructions define their own scale, then map 
 - **fix-issues**: the approach is sound; fix the blocking and major issues first.
 - **redo**: better redone from scratch. It doesn't solve the stated problem, solves the wrong one, or introduces more or worse problems than it fixes (for example, the fixes needed would rewrite most of it). Say so plainly rather than listing patches on a broken base.
 
-HUD: call `review_start` again with `problem`, `approach`, `verdict`, `verdictReason`, `phase: "walkthrough"` and **all** issues, sorted blocking → major → minor, ids `"1"`, `"2"`, … in presentation order. Each issue needs `severity`, `title`, `file`, `line`, `what` and `fix`.
+HUD: call `review_start` again with `problem`, `approach`, `verdict`, `verdictReason`, `phase: "walkthrough"` and **all** issues, sorted blocking → major → minor, ids `"1"`, `"2"`, … in presentation order. Each issue needs `severity`, `title`, `file`, `line`, `what` and `fix`. This is the last `review_start`: present the first issue with `review_update`, not by sending the overview again.
 
 ## 3. Explain, then go one at a time
 

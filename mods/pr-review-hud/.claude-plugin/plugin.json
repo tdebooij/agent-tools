@@ -1,6 +1,6 @@
 {
   "name": "pr-review-hud",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Interactive PR review with a HUD: PR summary, verdict (incl. 'redo'), issues one at a time with side-by-side diffs. Bring your own review instructions or use the default.",
   "author": {
     "name": "tdebooij",
@@ -15,5 +15,16 @@
     "review",
     "mod"
   ],
-  "types": "./types/index.d.ts"
+  "types": "./types/index.d.ts",
+  "mcpServers": {
+    "review-card": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/t3-card/server.mjs"
+      ],
+      "env": {
+        "PR_REVIEW_HUD_ONLY_ENTRYPOINT": "t3-code"
+      }
+    }
+  }
 }

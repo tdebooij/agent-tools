@@ -1,0 +1,22 @@
+{
+  "name": "pr-review-hud",
+  "version": "0.1.0",
+  "description": "Interactive PR review as cards in the chat: what the PR is for, a verdict (including 'redo'), then the issues one at a time with the code, side-by-side diffs and one button per fix option.",
+  "author": {
+    "name": "Tim de Booij"
+  },
+  "license": "MIT",
+  "interface": {
+    "displayName": "PR Review HUD",
+    "shortDescription": "Review a PR one issue at a time",
+    "longDescription": "Explains what a pull request is for, gives a verdict, then walks you through its issues one at a time. Each issue is a card with the code, how to fix it and each fix option with its diff; click an option and Codex implements it. Bring your own review points or use the defaults.",
+    "developerName": "Tim de Booij",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive"
+    ],
+    "defaultPrompt": "Review the current branch's pull request with PR Review HUD."
+  },
+  "mcpServers": "./mcp.json",
+  "skills": "./skills"
+}

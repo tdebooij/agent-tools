@@ -16,7 +16,7 @@ Skills live in `.agents/skills/<name>/` inside a project, or globally in `~/.age
 
 | Skill | Description | Install |
 |-------|-------------|---------|
-| `tim-pr-review` | Tim's PR review points: the `9to5-web-dev` conventions plus correctness, security, overengineering and missing backend support. Review instructions for the `pr-review-hud` mod: `/pr-review-hud :tim-pr-review <PR>`. | `npx skills add tdebooij/agent-tools@tim-pr-review` |
+| `tim-pr-review` | Tim's PR review points: the `9to5-web-dev` conventions plus correctness, security, overengineering and missing backend support. Run it as-is: it starts the `pr-review-hud` review that fits the host (the HUD in Claude Code, cards in T3 Code and Codex). | `npx skills add tdebooij/agent-tools@tim-pr-review` |
 | `standup` | Short standup of your last working day (skips weekends and days off) from Harvest, GitHub and Claude/Codex chats, as a markdown checklist in `~/standups/`. Merged PRs and closed issues come pre-ticked; unticked items carry over to the next standup. | `npx skills add tdebooij/agent-tools@standup` |
 | `mand` | Type `/mand` after a long answer: the agent rewrites it as one short paragraph (two at most) in ASD-STE100 Simplified Technical English, keeps the result, actions and warnings, and ends with **...MAND!** | `npx skills add tdebooij/agent-tools@mand` |
 
@@ -33,7 +33,7 @@ Mods are Claude Code plugins, installed from this repository's plugin marketplac
 | Mod | Description | Install |
 |-----|-------------|---------|
 | [`harvest-live`](mods/harvest-live) | Harvest time tracking above the prompt: suggests a project, task and description from the first prompt of each new chat and starts the timer in one press. Connect your Harvest account from the band with one pasted token. | `/plugin install harvest-live --marketplace tdebooij/agent-tools` |
-| [`pr-review-hud`](mods/pr-review-hud) | Interactive PR review: explains the PR, gives a verdict (including "redo"), then walks through issues one at a time with side-by-side diffs and option buttons in the side pane and above the prompt. Add your own review points in `~/.claude/pr-review.md`, a repo's `.claude/pr-review.md`, or a skill. | `/plugin install pr-review-hud --marketplace tdebooij/agent-tools` |
+| [`pr-review-hud`](mods/pr-review-hud) | Interactive PR review: explains the PR, gives a verdict (including "redo"), then walks through issues one at a time with side-by-side diffs and option buttons in the side pane and above the prompt (cards in the chat under T3 Code). Add your own review points in `~/.claude/pr-review.md`, a repo's `.claude/pr-review.md`, or a skill. | `/plugin install pr-review-hud --marketplace tdebooij/agent-tools` |
 
 <img src="mods/pr-review-hud/screenshots/side-pane.png" width="560" alt="pr-review-hud side pane: the open issue with its code and fix options as side-by-side diffs">
 
@@ -51,6 +51,8 @@ Update installed mods with `claude plugin marketplace update agent-tools`, then 
 codex plugin marketplace add tdebooij/agent-tools
 codex plugin add harvest-live@agent-tools
 ```
+
+[PR Review HUD](plugins/pr-review-hud) runs an interactive PR review as cards in the chat: a verdict, then one issue at a time with its diffs and one button per fix option. It's the card the `pr-review-hud` mod shows in T3 Code. Add it with `codex plugin add pr-review-hud@agent-tools`.
 
 [Deploy Confetti](plugins/deploy-confetti) celebrates a confirmed production rollout with emoji Codex picks for that release. The plugin README includes installation and hook setup.
 

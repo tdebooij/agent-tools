@@ -17,6 +17,22 @@ Pick a fix in the bar above the prompt, or type your own answer in the chat:
 
 On the Claude desktop app you read the issue in the side pane, with side-by-side diffs (or stacked, one click away), and pick in a bar above the prompt. The chat keeps one line per issue as history. On the terminal the issue is a card in the chat.
 
+## In T3 Code
+
+T3 Code runs Claude Code through the Agent SDK and draws no side pane or bar, but it does draw MCP App cards. So under T3 the review is a run of cards in the chat:
+
+- **The PR overview** (what it solves, how, the verdict, the issues with their status) when the review starts and when it's done.
+- **One card per issue**: what's wrong, the code, how to fix it, and each option with its diff (side by side when the card is wide, stacked when narrow, or pinned with the toggle). Click an option, press its number, or type your own answer in the card: it goes to the chat as your message. **Full screen** gives a long diff room.
+- Earlier issue cards update to show what you picked and how the issue ended (fixed, skipped, for the backend team).
+
+The plugin ships the card's server in `t3-card/` as the `review-card` MCP server. It lists its tools only when `CLAUDE_CODE_ENTRYPOINT` is `t3-code`, so the terminal and desktop app never see them and keep the HUD. The review is kept per working folder in `~/.local/state/pr-review-hud/reviews/`, since T3 starts a fresh process for each turn. `/pr-review-hud open` asks for the overview card again; `clear` forgets the review.
+
+A click keeps the pick with `review_pick` before it sends the message, so every card shows it. T3 asks you to allow that call, and Claude Code's permission check can ask a second time. To be asked only once, allow the tool in `~/.claude/settings.json`. It only writes the pick into the local review file:
+
+```json
+{ "permissions": { "allow": ["mcp__plugin_pr-review-hud_review-card__review_pick"] } }
+```
+
 ## Install
 
 ```

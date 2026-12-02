@@ -267,3 +267,77 @@ test('update before start is refused', async ($, on) => {
   const res = await $.tool.call({ tool: UPDATE, phase: 'done' })
   expect(res.deny).toContain('review_start')
 })
+
+// ---------- T3 Code: the card server's tools take over ----------
+
+const CARD = 'mcp__plugin_pr-review-hud_review-card__'
+
+// T3: the card server's tools are listed, and stand for the server (its summary line as the result).
+function t3(on: Parameters<Body>[1], phase: () => string, cleared: string[] = []) {
+  on('tool.list', () => ({ value: [{ name: `${CARD}review_start` }, { name: `${CARD}review_update` }] }) as never)
+  on('session.id', () => ({ value: 'chat-1' }) as never)
+  on('tool.call', (_, e) => {
+    if (e.tool === `${CARD}review_clear`) cleared.push(e.tool)
+    const text = `HUD: PR #42 · ${phase()} · 3 issues (1 blocking, 1 major, 1 minor) · 0/3 handled`
+    return { result: { content: [{ type: 'text', text }], isError: false }, text } as never
+  })
+  on('ui.close', () => ({ value: undefined }) as never)
+}
+
+test('T3: the rules name the card tools while a review runs, also after a fresh process', async ($, on) => {
+  const seen: (readonly string[] | undefined)[] = []
+  engine(on, [], seen)
+  mock.store(on)
+  let phase = 'Walkthrough'
+  t3(on, () => phase)
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+
+  await $.prompt.submit({ text: 'hello' } as never)
+  await $.tool.call({ tool: `${CARD}review_start`, tool_use_id: 's1', ...START_INPUT } as never)
+  await $.prompt.submit({ text: 'Issue 1: Fix it' } as never)
+  phase = 'Done'
+  await $.tool.call({ tool: `${CARD}review_update`, tool_use_id: 'u9', phase: 'done' } as never)
+  await $.prompt.submit({ text: 'thanks' } as never)
+
+  expect(seen[0] ?? []).not.toContainEqual(expect.stringContaining('pr-review-hud: a PR review is running'))
+  expect(seen[1] ?? []).toContainEqual(expect.stringContaining(`${CARD}review_update`))
+  expect(seen[1] ?? []).toContainEqual(expect.stringContaining('running in the card'))
+  expect(seen[2] ?? []).not.toContainEqual(expect.stringContaining('pr-review-hud: a PR review is running'))
+})
+
+test('T3: a running review in the store (a new process per turn) still gets the rules', async ($, on) => {
+  const seen: (readonly string[] | undefined)[] = []
+  engine(on, [], seen)
+  mock.store(on, { cardRunning: { 'chat-1': true } })
+  t3(on, () => 'Walkthrough')
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  await $.prompt.submit({ text: 'Issue 1: Fix it' } as never)
+  expect(seen[0] ?? []).toContainEqual(expect.stringContaining(`${CARD}review_update`))
+})
+
+test("T3: the mod's own tools send the model to the card tools", async ($, on) => {
+  engine(on)
+  mock.store(on)
+  t3(on, () => 'Walkthrough')
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  const start = await $.tool.call({ tool: START, tool_use_id: 's1', ...START_INPUT })
+  expect(start.deny).toContain(`${CARD}review_start`)
+  const upd = await $.tool.call({ tool: UPDATE, phase: 'done' })
+  expect(upd.deny).toContain(`${CARD}review_update`)
+})
+
+test('T3: /pr-review-hud clear clears the card server too, open asks for the overview card', async ($, on) => {
+  const sent: string[] = []
+  const cleared: string[] = []
+  engine(on, sent)
+  mock.store(on)
+  const clock = mock.clock(on)
+  t3(on, () => 'Walkthrough', cleared)
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  await $.command.run({ command: 'pr-review-hud', args: 'clear' } as never)
+  expect(cleared).toEqual([`${CARD}review_clear`])
+  const opened = await $.command.run({ command: 'pr-review-hud', args: 'open' } as never)
+  await clock.advance(100)
+  expect(opened.text).toBe('Showing the PR review card…')
+  expect(sent[0]).toContain(`${CARD}review_start`)
+})
