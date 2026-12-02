@@ -27,6 +27,12 @@ T3 Code runs Claude Code through the Agent SDK and draws no side pane or bar, bu
 
 The plugin ships the card's server in `t3-card/` as the `review-card` MCP server. It lists its tools only when `CLAUDE_CODE_ENTRYPOINT` is `t3-code`, so the terminal and desktop app never see them and keep the HUD. The review is kept per working folder in `~/.local/state/pr-review-hud/reviews/`, since T3 starts a fresh process for each turn. `/pr-review-hud open` asks for the overview card again; `clear` forgets the review.
 
+A click keeps the pick with `review_pick` before it sends the message, so every card shows it. T3 asks you to allow that call, and Claude Code's permission check can ask a second time. To be asked only once, allow the tool in `~/.claude/settings.json`. It only writes the pick into the local review file:
+
+```json
+{ "permissions": { "allow": ["mcp__plugin_pr-review-hud_review-card__review_pick"] } }
+```
+
 ## Install
 
 ```

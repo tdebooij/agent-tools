@@ -1,6 +1,6 @@
 ---
 name: tim-pr-review
-description: "Tim's PR review points: check a pull request against the 9to5-web-dev skill's conventions plus general correctness, security, overengineering and missing backend support. Review instructions for the pr-review-hud plugin; runs it as the HUD in Claude Code and as cards in T3 Code and Codex (`/pr-review-hud :tim-pr-review <PR>`). Use when Tim asks to review a PR, says '/tim-pr-review', or asks to check a branch/PR against 9to5-web-dev standards."
+description: "Review a pull request with Tim's 9to5-web-dev conventions and PR Review HUD. Use by default for plain requests such as 'Review PR #123', for /tim-pr-review, or to check a PR or branch against 9to5-web-dev. Present the verdict and walk through findings one at a time in the HUD."
 ---
 
 # Tim's PR review points
@@ -9,19 +9,18 @@ These are **review points**: what to check in a pull request. How the review is 
 
 ## How to run
 
-Run the review with the `pr-review-hud` workflow, with this skill as its review instructions (its step 0). Pick the one this host has, checking in this order:
+Use this skill as the review rubric for PR Review HUD. In T3 Code, Claude and Codex (ChatGPT) use the same HUD cards. Discover both tools from the same HUD server by their names `review_start` and `review_update`. The host can add a namespace or replace hyphens with underscores.
 
-1. **T3 Code**: the tools `mcp__plugin_pr-review-hud_review-card__review_start` and `…__review_update` are available. Load the skill `pr-review-hud:review` and follow it, calling those card tools (each call draws a card in the chat).
-2. **Claude Code** (terminal or desktop app): the tools `mcp__pr-review-hud__review_start` and `…__review_update` are available. Load the skill `pr-review-hud:review` and follow it; the mod draws the HUD. This is the same as `/pr-review-hud :tim-pr-review <PR>`.
-3. **Codex**: the PR Review HUD plugin's skill `pr-review-hud` and its `review_start` / `review_update` tools are available. Load that skill and follow it; the review is drawn as cards.
-4. **None of these**: review with the points below, then present the findings one at a time, most severe first, each with what's wrong (file:line, why it matters), how to fix it, and 2-3 fix options. Wait for Tim's choice before implementing and moving on.
+- **Codex, including T3** — use the `pr-review-hud` plugin's card tools and load its `pr-review-hud` workflow skill.
+- **Claude in T3** — use the `review-card` server from `pr-review-hud` and load `pr-review-hud:review`. In Claude Code with the native HUD, follow that same skill using the mod's tools.
+- **When the HUD tools are unavailable** — say so and give the verdict and findings in chat, one issue at a time, most severe first. Include the location, impact and fix options, and wait for Tim's choice. Review Desk's `open_briefing` and **Start findings** belong to a separate workflow. Use Review Desk only when Tim requests it.
 
-Tool names, not the app's name, decide: some tools may still be connecting at the start of a turn, so search for them (ToolSearch, or the host's tool search) before falling back to 4.
+In the HUD workflow, inspect the diff, publish the verdict and issues with `review_start`, then present the first issue with `review_update` in the same turn (subject to the workflow's redo decision). With zero issues, finish the review. An incoming `Issue <id>: <choice>` continues the active issue. Apply the selected action and advance with `review_update`. Use the issue card itself for the decision.
 
 ## Target
 
 - A PR number, branch name or GitHub PR link → use it. "current" or nothing → the checked-out branch against main. Otherwise ask.
-- The PR must already exist on GitHub: pull the diff and metadata with `gh pr view` and `gh pr diff`, not just local git state.
+- The PR must already exist on GitHub: read its metadata and diff through the host's pull request tools, or use `gh pr view` and `gh pr diff` when those tools are unavailable.
 - Check the PR branch out locally (`gh pr checkout <n>`). If the working tree is dirty, ask before switching branches.
 
 ## What to check
