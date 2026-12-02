@@ -2,7 +2,7 @@
 
 # mand
 
-Type `/mand` after a long answer. The agent rewrites that answer as one short paragraph (two at most) that keeps the whole message: the result first, then any action you must take, every warning, and the important names and numbers.
+Type `/mand` after a long answer. The agent rewrites that answer as one or two small paragraphs that keep the whole message: the result first, then any action you must take, every warning, and the important names and numbers.
 
 The text follows the rules of [ASD-STE100 Simplified Technical English](https://www.asd-ste100.org/), so anyone can read it: short sentences, one idea per sentence, active voice and common words. The result always ends with **...MAND!**
 

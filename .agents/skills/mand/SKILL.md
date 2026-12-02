@@ -1,6 +1,6 @@
 ---
 name: mand
-description: "Rewrite your previous answer as one short paragraph (two at most) that keeps the whole message and is easy for anyone to read, using ASD-STE100 Simplified Technical English rules. Use when the user types /mand, or says the answer is too long, asks for a TL;DR, or asks to say it shorter or simpler."
+description: "Rewrite your previous answer as one or two small paragraphs that keep the whole message and are easy for anyone to read, using ASD-STE100 Simplified Technical English rules. Use when the user types /mand, or says the answer is too long, asks for a TL;DR, or asks to say it shorter or simpler."
 ---
 
 # Mand
@@ -15,7 +15,10 @@ Too long? Shorter. Even shorter. **Mand!** The name comes from VPRO's *Omroep Ma
 
 ## Output
 
-- Write **one paragraph**. Use a second paragraph only if the content has two separate parts that one paragraph cannot hold, for example a result and an action the user must take.
+- Keep each paragraph **small: 3 sentences or fewer, about 50 words at most.** A reader must take in a paragraph at one glance.
+- Use **one paragraph** when the message fits in that size. Do not split a short message only to have two paragraphs.
+- Use **two paragraphs** when the message does not fit in one small paragraph. Split at the natural seam: first what happened (the result and why), then what the user must do or know next. Two small paragraphs are always better than one long paragraph.
+- Never use more than two paragraphs. If the text still does not fit, cut more (see "What to keep").
 - Use prose only: no headings, bullets, tables or code blocks. Short inline `code` is fine for a name, a path or a command that the user must use.
 - Use the language of the original answer.
 - End with exactly two newlines and then `**...MAND!**`. Write nothing after it.
@@ -52,14 +55,26 @@ Apply these rules from ASD-STE100 Simplified Technical English. They make text e
 - Does a person who reads only this text know the result and the next step?
 - Is every warning from the original still there?
 - Is each sentence 25 words or fewer?
+- Does each paragraph have 3 sentences or fewer? If not, split into two paragraphs or cut.
+- Is there a second paragraph that the first paragraph can easily hold? Then join them.
 - Do the last two lines look exactly like the example?
 
-## Example
+## Examples
 
-Original: a 400-word answer with headings about a failed deploy, three log excerpts, the cause and two fix options.
+Original: a 150-word answer that explains where a config value comes from. The message fits in one small paragraph:
 
 ```
-The deploy to staging failed because the `DATABASE_URL` secret is missing in the new GitHub environment. The app starts, but it stops at the first database query. Add the secret in the repository settings under Environments → staging, then run the workflow again. I did not change any code.
+The timeout comes from `api.timeout` in `config/default.json`. The value is 30 seconds. The `API_TIMEOUT` environment variable overrides it.
+
+**...MAND!**
+```
+
+Original: a 400-word answer with headings about a failed deploy, three log excerpts, the cause and two fix options. The message does not fit in one small paragraph, so it has two:
+
+```
+The deploy to staging failed because the `DATABASE_URL` secret is missing in the new GitHub environment. The app starts, but it stops at the first database query.
+
+Add the secret in the repository settings under Environments → staging. Then run the workflow again. I did not change any code.
 
 **...MAND!**
 ```
