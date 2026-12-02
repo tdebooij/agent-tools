@@ -16,9 +16,9 @@ Skills live in `.agents/skills/<name>/` inside a project, or globally in `~/.age
 
 | Skill | Description | Install |
 |-------|-------------|---------|
-| `tim-pr-review` | Tim's PR review points: the `9to5-web-dev` conventions plus correctness, security, overengineering and missing backend support. Run it as-is: it starts the `pr-review-hud` review that fits the host (the HUD in Claude Code, cards in T3 Code and Codex). | `npx skills add tdebooij/agent-tools@tim-pr-review` |
-| `standup` | Short standup of your last working day (skips weekends and days off) from Harvest, GitHub and Claude/Codex chats, as a markdown checklist in `~/standups/`. Merged PRs and closed issues come pre-ticked; unticked items carry over to the next standup. | `npx skills add tdebooij/agent-tools@standup` |
-| `mand` | Type `/mand` after a long answer: the agent rewrites it as one short paragraph (two at most) in ASD-STE100 Simplified Technical English, keeps the result, actions and warnings, and ends with **...MAND!** | `npx skills add tdebooij/agent-tools@mand` |
+| [`tim-pr-review`](.agents/skills/tim-pr-review/SKILL.md) | Tim's PR review points: the `9to5-web-dev` conventions plus correctness, security, overengineering and missing backend support. Run it as-is: it starts the `pr-review-hud` review that fits the host (the HUD in Claude Code, cards in T3 Code and Codex). | `npx skills add tdebooij/agent-tools@tim-pr-review` |
+| [`standup`](.agents/skills/standup/SKILL.md) | Short standup of your last working day (skips weekends and days off) from Harvest, GitHub and Claude/Codex chats, as a markdown checklist in `~/standups/`. Merged PRs and closed issues come pre-ticked; unticked items carry over to the next standup. | `npx skills add tdebooij/agent-tools@standup` |
+| [`mand`](.agents/skills/mand/README.md) | Type `/mand` after a long answer: the agent rewrites it as one short paragraph (two at most) in ASD-STE100 Simplified Technical English, keeps the result, actions and warnings, and ends with **...MAND!** | `npx skills add tdebooij/agent-tools@mand` |
 
 > New skills added to this repo will appear here.
 
