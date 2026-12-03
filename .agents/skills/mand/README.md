@@ -1,19 +1,29 @@
-![Meneer Mandje holds up a basket: MAND](mand.png)
+# Mand!
 
-# mand
+The cat asked whether the biscuits had shipped. The lamb wrote six paragraphs on the history of the tin.
 
-Type `/mand` after a long answer. The agent rewrites that answer as one or two small paragraphs that keep the whole message: the result first, then any action you must take, every warning, and the important names and numbers.
+**Type `/mand`.** Your agent rewrites its last answer in one or two short paragraphs. You get the result first, followed by anything you need to do, important names and numbers, and warnings that still matter.
 
-The text follows the rules of [ASD-STE100 Simplified Technical English](https://www.asd-ste100.org/), so anyone can read it: short sentences, one idea per sentence, active voice and common words. The result always ends with **...MAND!**
+## What comes back
 
-You can also pass your own text: `/mand <text>`.
+> The biscuits shipped in release 2.4. Keep the tin closed until 15:00 so the icing can set.
+>
+> **...MAND!**
+
+It keeps the language of the original and uses the short sentences, active voice and common words of Simplified Technical English. For text of your own, type `/mand` followed by the passage. [ASD-STE100](https://www.asd-ste100.org/)
 
 ## Install
 
-```bash
+```sh
 npx skills add tdebooij/agent-tools@mand
 ```
 
-## Why "mand"?
+Use it in Claude Code, Codex or another agent that loads skills. Append `-g` to install across projects.
 
-From the VPRO sketch [Omroep Maxim: Meneer Mandje](https://www.youtube.com/watch?v=ypSKDY4Jp3g). "Mandje van Tichelaar, gemaakt in Makkum…" Too long. Shorter. Even shorter. **Mand!**
+## Why “mand”?
+
+In the Dutch VPRO sketch, Meneer Mandje tries to describe a basket from Makkum. Every take has to be shorter. Eventually all that's left is the Dutch word for basket. [Watch Meneer Mandje](https://www.youtube.com/watch?v=ypSKDY4Jp3g)
+
+![Meneer Mandje holds up the basket that started it all.](mand.png)
+
+[Back to Agent Tools](../../../README.md)

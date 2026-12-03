@@ -4,14 +4,12 @@
 
 **Your standup, delivered by a cat, half-eaten by a lamb, on your phone before coffee.**
 
-Every morning the [`standup`](../../.agents/skills/standup/SKILL.md) skill digs through your Harvest hours, GitHub PRs and agent chats, and writes yesterday down as a checklist. This plugin turns that checklist into a card you can actually play with. When you're happy, you press **Finalize**. The postal cat takes it from there. The lamb in the crown gets to it first.
+Ask “Make my standup” on Monday and the postal cat goes looking for the last day you actually worked. The [`standup` skill](../../.agents/skills/standup/SKILL.md) pieces it together from Harvest entries, GitHub activity and your Claude Code and Codex chats. It saves the draft in `~/standups/`. The plugin gives you a checklist you can edit over coffee.
 
-What the cat delivers:
-
-- **A checklist you tick off.** Ticked items hop to the top of their project, like a lamb that just heard the feed bucket. Tick a parent and its sub-items follow; tick every sub-item and the parent ticks itself.
-- **Add, edit, remove.** "+ Add item" under every project, ✎ to fix the text (Enter keeps it, Esc spits it out), × to eat an item whole. Blockers stay plain bullets: nobody ticks off a blocker.
-- **Finalize.** Saves `~/standups/<date>.md` and posts the standup to your Slack DM, so you can read it on the train and still sound prepared.
-- **Carry-over.** Whatever you didn't tick comes back tomorrow under **Still open**. The lamb remembers.
+- **Tick what's done.** Merged PRs, closed issues and submitted reviews can arrive pre-ticked. Checking a parent checks its sub-items. Completed items move to the top of their project.
+- **Fix the copy.** Add a forgotten item, edit with ✎ or remove one with ×. Blockers stay plain bullets.
+- **Press Finalize.** Save the edited checklist and deliver it to your own Slack DM. The sample below shows both ends of the delivery.
+- **Leave a box open.** It comes back in the next standup under **Still open**. The lamb remembers.
 
 <br clear="right">
 
@@ -30,7 +28,7 @@ The card is an [MCP App](https://modelcontextprotocol.io/extensions/apps/overvie
 
 ## Setup
 
-You need Node.js 18 or newer, plus `gh` (logged in), Python 3 and the Harvest MCP for the skill itself.
+For the full checklist, the skill uses Python 3, a signed-in GitHub CLI (`gh`), local chat history and access to your Harvest entries. Its date calculations use Europe/Amsterdam. The optional card needs Node.js 18 or newer on the host’s PATH.
 
 ### 1. Install the skill
 
@@ -38,11 +36,11 @@ You need Node.js 18 or newer, plus `gh` (logged in), Python 3 and the Harvest MC
 npx skills add tdebooij/agent-tools@standup -g
 ```
 
-`-g` installs it for every project and every agent (Claude Code, Codex, …). Update it later with `npx skills update standup -g`.
+Choose the agents you use when prompted. The global install lets you ask for a standup from any project. Check for skill updates with `npx skills check`.
 
 ### 2. Install the plugin
 
-The plugin carries the card. The skill works without it, but then shows Markdown only.
+Install the plugin for an interactive card. With the skill alone, you get a Markdown checklist in chat and on disk.
 
 **Claude Code** (desktop app, T3 Code, terminal):
 
@@ -82,7 +80,7 @@ Finalize sends the standup in one of three ways. The first one set up wins:
 | [Slack app user token](#slack-app-user-token) | permission to install apps | bold and clickable PR links |
 | Nothing set up | a Slack tool in the agent (e.g. the Claude Slack connector) | the card asks the agent to send it |
 
-Both settings live in `~/.config/standup/slack.json`.
+Both settings live in `$XDG_CONFIG_HOME/standup/slack.json`, normally `~/.config/standup/slack.json`.
 
 #### Workflow Builder webhook (recommended: this is how you hire the cat)
 
@@ -187,3 +185,5 @@ node --test plugins/standup/test.mjs
 ```
 
 `STANDUP_DIR` points the server at another standups folder; `STANDUP_SLACK_API` at another Slack API base (the tests use a local fake). The same folder is the Claude Code plugin (`.claude-plugin/plugin.json`) and the Codex plugin (`.codex-plugin/plugin.json` + `mcp.json`), so there is nothing to sync.
+
+[Back to Agent Tools](../../README.md)

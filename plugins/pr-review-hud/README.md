@@ -1,32 +1,41 @@
-# PR Review HUD for Codex
+# Purr Request Reviewer for Codex
 
-An interactive pull request review as cards in the Codex chat. Codex explains what the PR is for and gives a verdict (ready, fix the issues first, or better redone), then walks you through the issues one at a time:
+**There are zero biscuits in the tin. The dispenser says “Help yourself.”**
 
-- **The PR overview**: what it solves, how, the verdict, the issues per severity and how many are handled.
-- **One card per issue**: what's wrong, the code, how to fix it, and each fix option with its diff, side by side when the card is wide. Click an option (or press its number, or type your own answer) and it goes to the chat as your message; Codex implements it and presents the next issue.
+A useful review tells you where the count went wrong and gives you a fix you can read before you choose it. Purr Request Reviewer does that in the chat. First you get the purpose of the pull request and a verdict. Then Codex brings up one finding at a time, most severe first.
 
-It is the same card the [`pr-review-hud`](../../mods/pr-review-hud) Claude Code mod shows in T3 Code. The card's files are made there: after changing them, run `node plugins/pr-review-hud/sync.mjs` (`--check` reports a stale copy).
+<img src="screenshots/biscuit-review.png" width="760" alt="A review card flags an empty biscuit tin. A side-by-side diff changes the condition from greater than or equal to zero to greater than zero. A second option offers a refill message.">
 
-## Install
+*Example review from the Royal Pantry. The lamb reported this one.*
 
-Requires Node.js 18 or newer on the Codex PATH.
+## Review your first PR
+
+Look for **PR Review HUD** in the Codex marketplace. You need Node.js 18 or newer on the Codex PATH and a host that draws MCP App cards.
 
 ```sh
 codex plugin marketplace add tdebooij/agent-tools
 codex plugin add pr-review-hud@agent-tools
 ```
 
-## Usage
+Start a new chat and ask **“Review PR 123 with the pr-review-hud plugin”** or **“Review the current branch with the pr-review-hud plugin.”**
 
-Ask for it: "Review PR 123 with PR Review HUD", or "review the current branch with PR Review HUD". A review skill can also say to run the `pr-review-hud` workflow, as [`tim-pr-review`](../../.agents/skills/tim-pr-review) does.
+- **Read the verdict.** The overview explains what the change solves, how it works, and whether to merge it, fix issues first or rethink the approach.
+- **Pick a fix.** Read the code and compare the options. Click one, press its number or type your own answer. A choice goes to the chat as your message. Codex applies your choice before moving on.
+- **Follow the tally.** The overview tracks findings by severity. Earlier cards show which fixes you chose and how each finding ended.
 
-What is checked comes from [`default-instructions.md`](skills/pr-review-hud/default-instructions.md), plus `~/.claude/pr-review.md`, a repository's `.claude/pr-review.md`, and any skill or `.md` file you name. See the [mod's README](../../mods/pr-review-hud#use-your-own-review-points) for writing your own review points.
+## Bring your own review points
 
-The review is kept per working folder in `~/.local/state/pr-review-hud/reviews/`, shared with T3 Code.
+The [default checks](skills/pr-review-hud/default-instructions.md) cover correctness, security, simplicity and fit with the repository. Add personal points in `~/.claude/pr-review.md`, project rules in `.claude/pr-review.md`, or name a skill or Markdown file in your request. [Tim's PR Review](../../.agents/skills/tim-pr-review/README.md) is a ready-made example for teams using the 9to5 web conventions.
 
-## Develop
+## Where the cards live
+
+The [Claude Code edition](../../mods/pr-review-hud/README.md) has a native HUD and shows this same card under T3 Code. The two card implementations share review state per working folder in `~/.local/state/pr-review-hud/reviews/`.
+
+The card source lives in [the mod's t3-card directory](../../mods/pr-review-hud/t3-card). From the repository root, copy changes over with `node plugins/pr-review-hud/sync.mjs`, then check the copy and run its tests.
 
 ```sh
-node --test plugins/pr-review-hud/test.mjs
 node plugins/pr-review-hud/sync.mjs --check
+node --test plugins/pr-review-hud/test.mjs
 ```
+
+[Back to Agent Tools](../../README.md)

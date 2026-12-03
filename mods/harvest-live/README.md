@@ -1,105 +1,82 @@
-<img src=".claude-plugin/icon.png" width="72" alt="" align="right">
+# Harvest Timesheep for Claude Code
 
-# harvest-live
+**At 09:00 the cat starts the biscuit audit. At 17:00 the lamb calls it “lunch”.**
 
-A Claude Code mod that keeps your [Harvest](https://www.getharvest.com) timer next to your work. On the first prompt of every new chat during working hours it opens a small band above the prompt, lets Claude pick the Harvest project, task and a short description from what you asked, and starts the timer when you press **Start**.
+Put the timer where the work starts. On the first in-hours prompt in a chat each day, Harvest Timesheep opens a band above the prompt. Claude fills in a Harvest project, task and description in the background while you get on with your request. Click any field to correct it, then press **Start**. Your edits take precedence if a suggestion arrives late.
 
-<img src="screenshots/band.png" width="700" alt="The Harvest band above the Claude Code prompt, suggesting project Website relaunch for Example Client, task Development and the description Fix login redirect to return users to checkout, with a Start button">
+<img src="screenshots/band.png" width="700" alt="The Claude Code band suggests Website relaunch, Development and a checkout redirect fix, with a Start button beside the proposal.">
 
-<sub>Shown in demo mode with made-up projects.</sub>
-
-## What it does
-
-- **First prompt of each new chat** during your working hours (Monday to Friday, 9:00–18:00 unless you change them), and again the next day in a chat you keep using: the band opens and Claude suggests a project, task and description in the background. Your turn is never held up. Put `--no-harvest` anywhere in a prompt to keep the band closed for the rest of that chat today; the flag is taken out before Claude sees your prompt.
-- **One spinner while it decides**, then the filled-in rows. Click a value to change it; your choice always wins over a late suggestion.
-- **Start** creates a running time entry in Harvest. If a timer is already running, the button says **Switch** and stops that one first.
-- **`/harvest`** opens the band any time; `/harvest <what you're doing>` gets a suggestion for that text; `/harvest refresh` refetches your projects and tasks (they're cached for a day). If you already have a skill or command called `harvest`, the mod's command is `/harvest-live` instead.
-- Claude can tell the band what the work is once it has read the linked ticket or issue, so the suggestion gets better as the conversation goes.
+*The native Claude Code band in demo mode. You can try it with made-up projects before connecting an account.*
 
 ## Install
 
-Requires Claude Code 2.1.325 or newer (`claude update`).
+Requires Claude Code 2.1.325 or newer. Run `claude update` if needed.
 
-At the prompt of a terminal session:
-
-```
-/plugin install harvest-live --marketplace tdebooij/agent-tools
-```
-
-Answer `y` to add the marketplace, then pick a scope (user is the usual one).
-
-From a shell:
-
-```bash
-claude plugin install harvest-live --marketplace tdebooij/agent-tools
+```sh
+claude plugin marketplace add tdebooij/agent-tools
+claude plugin install harvest-live@agent-tools
 ```
 
-In the Claude desktop app: click **+** next to the prompt box, then **Plugins**, **Add marketplace** with `tdebooij/agent-tools`, then **Add plugin**.
-
-## Connect your Harvest account
-
-The mod talks to the Harvest API directly with your own personal access token; it doesn't need a Harvest MCP server or CLI.
-
-The first time the band opens it shows **Connect Harvest**:
-
-1. Click **Open Harvest's token page**, then **Create new personal access token** on that page.
-2. Copy the token and paste it into the band. Press Enter.
-3. The mod checks the token with Harvest and finds your account by itself (if you have several, it asks which one). The band then switches to the timer.
-
-The token is saved in Claude Code's secure storage (it runs `claude plugin configure` for you), so you connect once. If `claude` isn't on your `PATH`, the band says *for this session only* and you connect again next session.
-
-You can also set it from a shell, with the token on your clipboard:
-
-```bash
-pbpaste | jq -Rc '{harvestToken: .}' | claude plugin configure harvest-live@agent-tools --values-stdin
-```
-
-`claude plugin configure harvest-live@agent-tools` shows what's set. The account ID is found from the token when it's left empty.
-
-The token can do anything your Harvest user can. The mod only reads your project assignments, your running timer, and creates or stops your own time entries.
-
-## Working hours
-
-The band only opens by itself during your working hours. Change them in `/config`, under the harvest-live rows:
-
-| Setting | Default | |
-|---|---|---|
-| Working days | Monday to Friday | Also *Monday to Saturday*, *Every day*, or *Never* to only open it with `/harvest` |
-| Working hours start | `09:00` | 24-hour `HH:MM` |
-| Working hours end | `18:00` | 24-hour `HH:MM`; `24:00` for the end of the day |
-
-Or from a shell: `echo '{"workStart": "08:00", "workEnd": "17:00"}' | claude plugin configure harvest-live@agent-tools --values-stdin`. `/harvest` works at any time.
+From a Claude Code chat, use `/plugin install harvest-live --marketplace tdebooij/agent-tools` and choose a scope. In Claude desktop, open **+ → Plugins → Add marketplace**, enter `tdebooij/agent-tools`, then choose **Add plugin**.
 
 ## Demo mode
 
-Turn on **Demo mode** to try the band without a Harvest account: it shows made-up projects and starts pretend timers, and sends nothing to Harvest.
+The native band has a practice account with pretend projects and timers. To try it from the shell, enable demo mode and open the band with `/harvest`.
 
-```bash
+```sh
 echo '{"demo": true}' | claude plugin configure harvest-live@agent-tools --values-stdin
 ```
 
-Set it back to `false` to use your real account.
+Set `demo` back to `false` when you want to track real time.
+
+## Connect your Harvest account
+
+The band talks directly to the Harvest API. Open **Connect Harvest → Open Harvest's token page**, create a personal access token and paste it into the band. Press Enter. The mod checks the token and asks you to choose a workspace if you have several.
+
+The band saves the token in Claude Code's secure storage via `claude plugin configure`. If the `claude` executable is unavailable on your PATH, the connection lasts for the current session. On macOS you can also configure it from the clipboard with `jq`.
+
+```sh
+pbpaste | jq -Rc '{harvestToken: .}' | claude plugin configure harvest-live@agent-tools --values-stdin
+```
+
+Use `claude plugin configure harvest-live@agent-tools` to see the settings. Leave the account ID empty to discover it from the token.
+
+## At the prompt
+
+| What you want | What to do |
+| --- | --- |
+| Start tracking this request | Check the suggestion and press **Start**. If an entry is running, **Switch** stops it and starts the next one. |
+| Open the band on demand | Type `/harvest` or `/harvest recount the biscuits`. If another command already owns that name, use `/harvest-live`. |
+| Pick up new assignments | Run `/harvest refresh`. The usual project and task cache lasts a day. |
+| Skip today's automatic band in this chat | Include the standalone flag `--no-harvest` in a prompt. A later working day is eligible again. |
+
+Claude can refine the suggestion after reading a linked ticket or issue.
+
+## Working hours
+
+Open `/config` and find the **harvest-live** settings. The default is Monday through Friday, 09:00 to 18:00. You can choose Monday to Saturday, every day, or **Never** for manual use. Times use 24-hour `HH:MM`, with `24:00` available for the end of the day. The manual command works outside the schedule too.
+
+```sh
+echo '{"workStart":"08:00","workEnd":"17:00"}' | claude plugin configure harvest-live@agent-tools --values-stdin
+```
 
 ## In T3 Code
 
-T3 Code runs Claude Code through the Agent SDK and draws no band, but it does draw MCP App cards. So under T3 Code this mod shows the [Codex Harvest Live card](../../plugins/harvest-live) instead:
+Claude in T3 Code uses the [Harvest Timesheep card](../../plugins/harvest-live/README.md). The mod opens it on the day's first in-hours prompt, and `/harvest` can open it on demand. The mod's configured hours control when Claude suggests it.
 
-- The plugin ships that card's server in `t3-card/` as the `harvest-card` MCP server. It lists its tools only when `CLAUDE_CODE_ENTRYPOINT` is `t3-code`, so the Claude Code terminal and desktop app never see them and keep the band.
-- On the first in-hours prompt of the day, Claude opens the card instead of the band. `/harvest` asks Claude to open it. `--no-harvest` works as before.
-- The card keeps its own account, shared with the Codex plugin (`~/.config/harvest-live` and the macOS Keychain), not this mod's `harvestToken`. Connect once in the card. When the day's card opens is decided by this mod's working hours; the card's own working-hours view sets the Codex schedule.
-
-`t3-card/` is a copy of `plugins/harvest-live`. After changing the card there, run `node mods/harvest-live/t3-card/sync.mjs` (`--check` reports a stale copy).
+Connect your account once **in the card**. The card shares credential storage and configuration with the Codex plugin. The native Claude band uses its own `harvestToken`. Editing the working hours inside the card changes the Codex schedule.
 
 ## Privacy
 
-This is an independent project, not made or endorsed by Harvest.
-
-
-Your prompt text, the current folder's path and your Harvest project and task names are sent to Claude (Sonnet and Haiku) to make the suggestion. Nothing is sent anywhere else besides the Harvest API.
+The native band sends the prompt, working folder path and Harvest project and task names to Claude to make suggestions. The personal access token carries your Harvest user's permissions. The band uses it to read assignments and your running timer and to start or stop your own entries. This is an independent project.
 
 ## Develop
 
-```bash
+From the repository root, validate and test the mod. To update the T3 card, edit the Codex version and run `node mods/harvest-live/t3-card/sync.mjs`. Its `--check` option reports whether the copy matches.
+
+```sh
 claude plugin validate mods/harvest-live
 claude plugin test mods/harvest-live
 ```
+
+[Back to Agent Tools](../../README.md)

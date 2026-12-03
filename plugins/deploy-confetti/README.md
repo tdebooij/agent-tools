@@ -1,26 +1,32 @@
 # Deploy Confetti
 
-When Codex merges a PR into `main` or `master`, or you ask it to follow that release, it watches for the merged commit to finish deploying to production. Once the rollout is confirmed, the open Codex desktop window celebrates once. Codex picks emoji from the product or the change that shipped. If nothing fits naturally, you get the app’s default confetti.
+<img src="assets/after-the-rollout.jpg" width="184" align="right" alt="The crowned lamb admires a square of pink confetti stuck to the cat’s nose.">
 
-## Install
+**The lamb has a party popper. The cat wants a commit SHA.**
 
-Use Codex desktop with the built-in confetti tool and Python 3 on your PATH. The GitHub.com Actions verifier also uses an authenticated GitHub CLI with read access to the PR and workflow run.
+You merge the fix for the biscuit dispenser. CI goes green. Somewhere, a lamb is still pressing a button and getting zero biscuits. Deploy Confetti gives Codex the job of finding out when the fix actually reaches production. Once it confirms the live revision, the open Codex desktop app celebrates once. For this release, 🍪 would be a reasonable artistic choice.
+
+<br clear="right">
+
+## Invite the lamb
+
+You need Codex desktop with the built-in confetti tool and Python 3 on your PATH. For GitHub.com Actions, sign in to the GitHub CLI with read access to the pull request and workflow run.
 
 ```sh
 codex plugin marketplace add tdebooij/agent-tools
 codex plugin add deploy-confetti@agent-tools
 ```
 
-Review and trust **Deploy Confetti** in the Codex CLI’s `/hooks` menu.
+1. Open `/hooks` in the Codex CLI. Review and trust **Deploy Confetti**. If you have the older standalone hook, enable just one copy.
+2. Give Codex your celebration preference in your personal instructions. For example, “When a release you merge or follow is confirmed live in production, fire confetti once. Pick emoji for what shipped.”
+3. Start a new desktop chat. Ask “Follow this release through production and tell me when it's live.”
 
-<img src="screenshots/hook-list.png" width="590" alt="Codex CLI hook list with Deploy Confetti selected under UserPromptSubmit and deploy-confetti@agent-tools shown as the source">
-
-In your personal Codex instructions, give the desktop tool permission to celebrate future releases, for example:
-
-> When a release you merge or follow is confirmed live in production, fire confetti once. Choose emoji for that release or use the default confetti.
-
-Start a new desktop chat and ask Codex to follow a production release. If you previously installed the standalone hook, enable only one copy.
+<img src="screenshots/hook-list.png" width="590" alt="The CLI hook list shows Deploy Confetti under UserPromptSubmit with deploy-confetti@agent-tools as its source.">
 
 ## What counts as live?
 
-Codex checks the merge SHA, production workflow, successful publish step and completed run. For a pipeline that starts a separate rollout, it also waits for the provider to confirm the deployed revision is live. Other CI providers can supply equivalent evidence. The hook follows releases during the chat and respects the app’s reduced-motion setting.
+Codex follows a current release it merges into `main` or `master`, or one you ask it to follow. On GitHub.com Actions, the verifier matches the merged PR's SHA to the production workflow run and checks that the named publish job and step succeeded. If publishing starts a separate rollout, Codex waits for the provider to confirm which revision is serving. Other CI providers can supply equivalent evidence.
+
+The hook works in the active chat using read-only checks. If the rollout stalls, you hear what's outstanding. When it lands, Codex picks one to three fitting emoji or uses the app's default confetti. The app respects reduced motion.
+
+[Back to Agent Tools](../../README.md)
