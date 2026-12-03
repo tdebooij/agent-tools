@@ -1,12 +1,30 @@
-# Standup card
+# The Daily Bleêêht
 
-The [`standup`](../../.agents/skills/standup/SKILL.md) skill's checklist as an interactive card in the chat:
+<img src="assets/the-daily-bleeeht.png" width="220" align="right" alt="A stern ginger cat in a postman's cap hands over a checklist that a crowned lamb is happily chewing">
 
-- **Tick items off.** A ticked item moves to the top of its project, as the skill writes them. Ticking a parent ticks its sub-items; ticking all sub-items ticks the parent.
-- **Add, edit and remove items** per project or section: ✎ edits an item's text (Enter keeps it, Esc cancels), × removes it. Blockers stay plain bullets.
-- **Finalize** writes `~/standups/<date>.md` and sends the standup to you on Slack, so you can read it on your phone.
+**Your standup, delivered by a cat, half-eaten by a lamb, on your phone before coffee.**
 
-Until you finalize, your edits stay in the card (and survive the card being redrawn), so ticking never asks for permission. Finalize is the card's only call to its server.
+Every morning the [`standup`](../../.agents/skills/standup/SKILL.md) skill digs through your Harvest hours, GitHub PRs and agent chats, and writes yesterday down as a checklist. This plugin turns that checklist into a card you can actually play with. When you're happy, you press **Finalize**. The postal cat takes it from there. The lamb in the crown gets to it first.
+
+What the cat delivers:
+
+- **A checklist you tick off.** Ticked items hop to the top of their project, like a lamb that just heard the feed bucket. Tick a parent and its sub-items follow; tick every sub-item and the parent ticks itself.
+- **Add, edit, remove.** "+ Add item" under every project, ✎ to fix the text (Enter keeps it, Esc spits it out), × to eat an item whole. Blockers stay plain bullets: nobody ticks off a blocker.
+- **Finalize.** Saves `~/standups/<date>.md` and posts the standup to your Slack DM, so you can read it on the train and still sound prepared.
+- **Carry-over.** Whatever you didn't tick comes back tomorrow under **Still open**. The lamb remembers.
+
+<br clear="right">
+
+<table><tr>
+<td valign="top" width="48%"><img src="screenshots/card.png" alt="The standup card for the lamb's Friday: Paperwork with 'Ate the sprint backlog' and 'Chewed through the Jira import' ticked, Pasture, Internal, Still open with 'Give the cat its hat back' and 'Stop eating the standup', a new item 'Do not eat the retro notes' being added, a blocker 'The cat wants the checklist back, in one piece', and a Finalize button"><br><sub><b>In the chat.</b> The lamb reviews its Friday. Progress: 5 of 10, mostly by eating things.</sub></td>
+<td valign="top" width="52%"><img src="screenshots/slack.png" alt="The same standup as a Slack message from The Daily Bleêêht workflow, with ballot-box ticks and black square buttons, a blank line between projects, and reactions: a sheep, a mailbox and a grumpy cat"><br><sub><b>In Slack, a second later.</b> Delivered by The Daily Bleêêht. The cat reacted. The cat is not amused.</sub></td>
+</tr></table>
+
+<sub>Example data. No sprint backlogs were harmed, but one was eaten.</sub>
+
+### Under the wool
+
+Until you finalize, your edits live in the card (and survive the card being redrawn), so ticking never asks for permission. Finalize is the card's only call to its server.
 
 The card is an [MCP App](https://modelcontextprotocol.io/extensions/apps/overview): one server (`server.mjs`) and one page (`card.html`) for every host that draws MCP App cards (T3 Code, Codex, Claude). Hosts that don't draw it show the standup as Markdown.
 
@@ -60,17 +78,19 @@ Finalize sends the standup in one of three ways. The first one set up wins:
 
 | Way | Needs | Message looks like |
 | --- | --- | --- |
-| [Workflow Builder webhook](#workflow-builder-webhook-recommended) | a paid Slack plan; members can build one by default, no app install | plain text: ☑️/🔲 and projects, no PR links |
+| [Workflow Builder webhook](#workflow-builder-webhook-recommended-this-is-how-you-hire-the-cat) | a paid Slack plan; members can build one by default, no app install | plain text: ☑️/🔲 and projects, no PR links |
 | [Slack app user token](#slack-app-user-token) | permission to install apps | bold and clickable PR links |
 | Nothing set up | a Slack tool in the agent (e.g. the Claude Slack connector) | the card asks the agent to send it |
 
 Both settings live in `~/.config/standup/slack.json`.
 
-#### Workflow Builder webhook (recommended)
+#### Workflow Builder webhook (recommended: this is how you hire the cat)
 
-<img src="assets/the-daily-bleeeht.png" width="160" alt="A stern ginger cat in a postman's cap hands over a checklist that a crowned lamb is happily chewing">
+<img src="assets/the-daily-bleeeht.png" width="64" align="left" alt="">
 
-Suggested look: name the workflow **The Daily Bleêêht** and use [this avatar](assets/the-daily-bleeeht.png) (512×512 PNG) as its icon. Slack shows the workflow's name on the messages it sends, so your standup arrives from a lamb that has already eaten half of it.
+The uniform: name the workflow **The Daily Bleêêht** and use [this avatar](assets/the-daily-bleeeht.png) (512×512 PNG) as its icon. Slack shows the workflow's name on the messages it sends, so your standup arrives from a lamb that has already eaten half of it.
+
+<br clear="left">
 
 Webhook workflows need a paid Slack plan, and your workspace admins can turn off webhooks in workflows for members. Any member can build one by default. You don't need an app or an install approval. These steps are for the Slack desktop app, and Slack moves its menus around now and then, so the wording on your screen may differ a little.
 
