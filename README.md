@@ -12,8 +12,8 @@ These are the tools I use to remember what I worked on, keep a timer beside the 
 | --- | --- | --- |
 | **[The Daily Bleêêht](https://github.com/tdebooij/agent-tools/blob/main/plugins/standup/README.md)** | Turn your last working day into a checklist from Harvest, GitHub and agent chats. Tick what's done, carry the rest forward and send the finished edition to your own Slack DM. | Claude Code, Codex, T3 Code |
 | **[Harvest Timesheep](https://github.com/tdebooij/agent-tools/blob/main/plugins/harvest-live/README.md)** | Your first work message can fill in a Harvest project, task and description. Adjust the suggestion, then press Start or Switch. Particularly handy at 16:59. | Claude Code, Codex desktop, T3 Code |
-| **[Purr Request Reviewer](https://github.com/tdebooij/agent-tools/blob/main/plugins/pr-review-hud/README.md)** | Get a verdict on a pull request, then tackle one issue at a time. Compare the proposed diffs and choose which fix your agent should make. | Claude Code, Codex, T3 Code |
-| **[Tim's PR Review](https://github.com/tdebooij/agent-tools/blob/main/.agents/skills/tim-pr-review/README.md)** | Give Purr Request Reviewer Tim's web review checklist. It applies the 9to5 web conventions and flags bugs, needless complexity and frontend workarounds that belong on the backend. | Claude Code, Codex, T3 Code |
+| **[Looks good to meow · PR Review](https://github.com/tdebooij/agent-tools/blob/main/plugins/pr-review-hud/README.md)** | Get a verdict on a pull request, then tackle one issue at a time. Compare the proposed diffs and choose which fix your agent should make. | Claude Code, Codex, T3 Code |
+| ↳ [Tim’s 9to5 PR checklist](https://github.com/tdebooij/agent-tools/blob/main/.agents/skills/tim-pr-review/README.md) | Optional rules for the reviewer. Check the diff against the 9to5 web conventions and flag things like counting biscuits in three browsers when the pantry already knows the answer. The checklist also works on its own in chat. | Claude Code, Codex, T3 Code |
 | **[Deploy Confetti](https://github.com/tdebooij/agent-tools/blob/main/plugins/deploy-confetti/README.md)** | Follow the merged commit all the way to production. When the live revision checks out, your agent picks emoji for what shipped and celebrates once. | Codex desktop |
 | **[Mand!](https://github.com/tdebooij/agent-tools/blob/main/.agents/skills/mand/README.md)** | Got six paragraphs back when you needed two sentences? Type `/mand` to keep the result, the next action and the warning buried near the end. | Claude Code, Codex, other skill-aware agents |
 
@@ -27,7 +27,7 @@ npx skills add tdebooij/agent-tools@mand
 
 Append `-g` to make a skill available across projects. To install into a project's shared skills directory, append `--agent universal --yes`. Use `npx skills check` to check for updates and `npx skills update` to apply them.
 
-**Try a plugin.** Here’s Purr Request Reviewer as an example. Run the pair for your host, start a new chat, then ask “Review the current branch with the pr-review-hud plugin.”
+**Try a plugin.** To review a pull request with **Looks good to meow**, run the pair for your host, start a new chat, then ask “Review the current branch with the pr-review-hud plugin.”
 
 | From your terminal | Add the marketplace | Install the tool |
 | --- | --- | --- |

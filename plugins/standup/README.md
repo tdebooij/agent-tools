@@ -1,6 +1,6 @@
 # The Daily Bleêêht
 
-<img src="assets/the-daily-bleeeht.png" width="220" align="right" alt="A stern ginger cat in a postman's cap hands over a checklist that a crowned lamb is happily chewing">
+![The crowned lamb stands on the brick pavement and nibbles the checklist the postal cat holds out through the kiosk window.](../../docs/images/daily-bleeeht.jpg)
 
 **Your standup, delivered by a cat, half-eaten by a lamb, on your phone before coffee.**
 
@@ -10,8 +10,6 @@ Ask “Make my standup” on Monday and the postal cat goes looking for the last
 - **Fix the copy.** Add a forgotten item, edit with ✎ or remove one with ×. Blockers stay plain bullets.
 - **Press Finalize.** Save the edited checklist and deliver it to your own Slack DM. The sample below shows both ends of the delivery.
 - **Leave a box open.** It comes back in the next standup under **Still open**. The lamb remembers.
-
-<br clear="right">
 
 <table><tr>
 <td valign="top" width="48%"><img src="screenshots/card.png" alt="The standup card for the lamb's Friday: Paperwork with 'Ate the sprint backlog' and 'Chewed through the Jira import' ticked, Pasture, Internal, Still open with 'Give the cat its hat back' and 'Stop eating the standup', a new item 'Do not eat the retro notes' being added, a blocker 'The cat wants the checklist back, in one piece', and a Finalize button"><br><sub><b>In the chat.</b> The lamb reviews its Friday. Progress: 5 of 10, mostly by eating things.</sub></td>

@@ -1,6 +1,8 @@
 # Mand!
 
-The cat asked whether the biscuits had shipped. The lamb wrote six paragraphs on the history of the tin.
+![A ginger cat holds the red microphone as the crowned lamb presents a Delft basket. The caption reads MAND!](mand.png)
+
+“Could you describe the basket in fewer words?” The lamb leans into the cat’s microphone. **“MAND!”**
 
 **Type `/mand`.** Your agent rewrites its last answer in one or two short paragraphs. You get the result first, followed by anything you need to do, important names and numbers, and warnings that still matter.
 
@@ -23,7 +25,5 @@ Use it in Claude Code, Codex or another agent that loads skills. Append `-g` to 
 ## Why “mand”?
 
 In the Dutch VPRO sketch, Meneer Mandje tries to describe a basket from Makkum. Every take has to be shorter. Eventually all that's left is the Dutch word for basket. [Watch Meneer Mandje](https://www.youtube.com/watch?v=ypSKDY4Jp3g)
-
-![Meneer Mandje holds up the basket that started it all.](mand.png)
 
 [Back to Agent Tools](../../../README.md)

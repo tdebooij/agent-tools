@@ -1,6 +1,8 @@
-# Purr Request Reviewer for Claude Code
+# Looks good to meow · PR Review for Claude Code
 
-**The lamb opened a pull request. The cat opened a second pane.**
+![The cat nudges one marked-up review card off the desk while the lamb watches.](../../docs/images/pr-review.jpg)
+
+**The lamb approved its own pull request. The cat has one comment on line 12.**
 
 With the diff in one pane and the fix buttons above your prompt, you can answer the question a review usually leaves hanging. *Which change do we actually want?* Claude explains the PR, gives a verdict, then walks through the findings in severity order. You choose a fix before Claude edits.
 
@@ -49,6 +51,6 @@ The [default checklist](skills/review/default-instructions.md) covers repository
 | `.claude/pr-review.md` in a repository | Reviews for that project |
 | A skill or a Markdown file | Reviews where you name it in the command |
 
-For example, add “Every user-facing string goes through i18n. Flag a hard-coded string as major.” Your points extend the defaults. To switch off a check, say so explicitly in the review instructions. A skill can also load team conventions, as [Tim's PR Review](../../.agents/skills/tim-pr-review/README.md) does. Purr Request Reviewer handles the verdict, diffs and choices.
+For example, add “Every user-facing string goes through i18n. Flag a hard-coded string as major.” Your points extend the defaults. To switch off a check, say so explicitly in the review instructions. A skill can also load team conventions, as [Tim’s 9to5 PR checklist](../../.agents/skills/tim-pr-review/README.md) does. The reviewer handles the verdict, diffs and choices.
 
 [Back to Agent Tools](../../README.md)

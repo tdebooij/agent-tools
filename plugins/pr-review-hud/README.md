@@ -1,8 +1,10 @@
-# Purr Request Reviewer for Codex
+# Looks good to meow · PR Review for Codex
 
-**There are zero biscuits in the tin. The dispenser says “Help yourself.”**
+![The cat nudges one marked-up review card off the desk while the lamb watches.](../../docs/images/pr-review.jpg)
 
-A useful review tells you where the count went wrong and gives you a fix you can read before you choose it. Purr Request Reviewer does that in the chat. First you get the purpose of the pull request and a verdict. Then Codex brings up one finding at a time, most severe first.
+**The lamb approved its own pull request. The cat has one comment on line 12.**
+
+Line 12 opens the biscuit tin even when the count is zero. Compare the fixes below and pick the one you want Codex to make. First you get the purpose of the pull request and a verdict. Then Codex brings up one finding at a time, most severe first.
 
 <img src="screenshots/biscuit-review.png" width="760" alt="A review card flags an empty biscuit tin. A side-by-side diff changes the condition from greater than or equal to zero to greater than zero. A second option offers a refill message.">
 
@@ -25,7 +27,7 @@ Start a new chat and ask **“Review PR 123 with the pr-review-hud plugin”** o
 
 ## Bring your own review points
 
-The [default checks](skills/pr-review-hud/default-instructions.md) cover correctness, security, simplicity and fit with the repository. Add personal points in `~/.claude/pr-review.md`, project rules in `.claude/pr-review.md`, or name a skill or Markdown file in your request. [Tim's PR Review](../../.agents/skills/tim-pr-review/README.md) is a ready-made example for teams using the 9to5 web conventions.
+The [default checks](skills/pr-review-hud/default-instructions.md) cover correctness, security, simplicity and fit with the repository. Add personal points in `~/.claude/pr-review.md`, project rules in `.claude/pr-review.md`, or name a skill or Markdown file in your request. [Tim’s 9to5 PR checklist](../../.agents/skills/tim-pr-review/README.md) is a ready-made example for teams using the 9to5 web conventions.
 
 ## Where the cards live
 

@@ -1,5 +1,7 @@
 # Harvest Timesheep for Codex
 
+![The cat inspects three time cards with identical biscuit prints. The crowned lamb holds the evidence.](../../docs/images/timesheep.jpg)
+
 **“What did you spend the last hour on?” The lamb would like to bill it to biscuits.**
 
 Your first work message gives Codex enough context to suggest a Harvest project, task and description. The card sits beside the conversation. You can correct all three fields before starting the timer. If another entry is running, **Switch timer** starts a fresh one and preserves the time and description on the previous entry.

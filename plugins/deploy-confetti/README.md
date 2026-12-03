@@ -1,12 +1,10 @@
 # Deploy Confetti
 
-<img src="assets/after-the-rollout.jpg" width="184" align="right" alt="The crowned lamb admires a square of pink confetti stuck to the cat’s nose.">
+![The console light turns green. The lamb fires the party popper and pink confetti lands on the cat’s nose.](../../docs/images/deploy-confetti.jpg)
 
 **The lamb has a party popper. The cat wants a commit SHA.**
 
 You merge the fix for the biscuit dispenser. CI goes green. Somewhere, a lamb is still pressing a button and getting zero biscuits. Deploy Confetti gives Codex the job of finding out when the fix actually reaches production. Once it confirms the live revision, the open Codex desktop app celebrates once. For this release, 🍪 would be a reasonable artistic choice.
-
-<br clear="right">
 
 ## Invite the lamb
 

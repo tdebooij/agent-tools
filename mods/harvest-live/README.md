@@ -1,5 +1,7 @@
 # Harvest Timesheep for Claude Code
 
+![The cat inspects three time cards with identical biscuit prints. The crowned lamb holds the evidence.](../../docs/images/timesheep.jpg)
+
 **At 09:00 the cat starts the biscuit audit. At 17:00 the lamb calls it “lunch”.**
 
 Put the timer where the work starts. On the first in-hours prompt in a chat each day, Harvest Timesheep opens a band above the prompt. Claude fills in a Harvest project, task and description in the background while you get on with your request. Click any field to correct it, then press **Start**. Your edits take precedence if a suggestion arrives late.
