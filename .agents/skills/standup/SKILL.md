@@ -93,4 +93,11 @@ Rules for the content:
 - Inside each project, list ticked bullets first, then open ones.
 - Keep it to about 10 top-level bullets. No time stamps, chat ids or tool names. Link PRs and issues only.
 - Leave out empty sections.
-- Show the same markdown in the chat, then give the file path as a link so Tim can open it and tick boxes.
+
+## 7. Show it as a card
+
+If the `standup_show` tool is available (from the `standup` plugin; hosts may add a namespace, e.g. `mcp__plugin_standup_standup-card__standup_show`), call it with the file you just saved. The host draws an interactive checklist: Tim ticks items off (ticked items move to the top of their group), adds and removes items, and presses **Finalize**, which writes the file and sends the standup to Tim's own Slack DM. In hosts known to draw the card (T3 Code, Codex) don't repeat the markdown in the chat; one line with the file path as a link is enough. Everywhere else, also show the markdown as below, since the card may not be drawn there.
+
+Without the tool, show the same markdown in the chat, then give the file path as a link so Tim can open it and tick boxes.
+
+When a message from the card says the standup was finalized but could not be sent to Slack, send the text it contains, unchanged, as a Slack DM to Tim himself: find Tim's own user id (for example with the Slack search-users tool on his name or email), send the message to that id, and reply with one line saying whether it was sent. Without Slack tools, say so in one line.

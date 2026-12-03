@@ -1,0 +1,19 @@
+{
+  "name": "standup",
+  "version": "0.1.0",
+  "description": "Your standup as an interactive checklist card: tick, add and remove items, then Finalize to save the file and send it to your own Slack DM.",
+  "author": {
+    "name": "tdebooij",
+    "url": "https://github.com/tdebooij"
+  },
+  "homepage": "https://github.com/tdebooij/agent-tools/tree/main/plugins/standup",
+  "repository": "https://github.com/tdebooij/agent-tools",
+  "license": "MIT",
+  "keywords": ["standup", "checklist", "slack", "mcp-app"],
+  "mcpServers": {
+    "standup-card": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/server.mjs"]
+    }
+  }
+}

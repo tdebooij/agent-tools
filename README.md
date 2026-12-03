@@ -17,7 +17,7 @@ Skills live in `.agents/skills/<name>/` inside a project, or globally in `~/.age
 | Skill | Description | Install |
 |-------|-------------|---------|
 | [`tim-pr-review`](.agents/skills/tim-pr-review/SKILL.md) | Tim's PR review points: the `9to5-web-dev` conventions plus correctness, security, overengineering and missing backend support. Run it as-is: it starts the `pr-review-hud` review that fits the host (the HUD in Claude Code, cards in T3 Code and Codex). | `npx skills add tdebooij/agent-tools@tim-pr-review` |
-| [`standup`](.agents/skills/standup/SKILL.md) | Short standup of your last working day (skips weekends and days off) from Harvest, GitHub and Claude/Codex chats, as a markdown checklist in `~/standups/`. Merged PRs and closed issues come pre-ticked; unticked items carry over to the next standup. | `npx skills add tdebooij/agent-tools@standup` |
+| [`standup`](.agents/skills/standup/SKILL.md) | Short standup of your last working day (skips weekends and days off) from Harvest, GitHub and Claude/Codex chats, as a markdown checklist in `~/standups/`. Merged PRs and closed issues come pre-ticked; unticked items carry over to the next standup. With the [standup plugin](plugins/standup) it is an interactive card: tick, add and remove items, then Finalize sends it to your own Slack DM. | `npx skills add tdebooij/agent-tools@standup` |
 | [`mand`](.agents/skills/mand/README.md) | Type `/mand` after a long answer: the agent rewrites it as one or two small paragraphs in ASD-STE100 Simplified Technical English, keeps the result, actions and warnings, and ends with **...MAND!** | `npx skills add tdebooij/agent-tools@mand` |
 
 > New skills added to this repo will appear here.
@@ -53,6 +53,8 @@ codex plugin add harvest-live@agent-tools
 ```
 
 [PR Review HUD](plugins/pr-review-hud) runs an interactive PR review as cards in the chat: a verdict, then one issue at a time with its diffs and one button per fix option. It's the card the `pr-review-hud` mod shows in T3 Code. Add it with `codex plugin add pr-review-hud@agent-tools`.
+
+[Standup](plugins/standup) shows the `standup` skill's checklist as a card you tick off, then sends it to your own Slack DM. The same plugin folder installs in Claude Code (`/plugin install standup --marketplace tdebooij/agent-tools`) and Codex (`codex plugin add standup@agent-tools`).
 
 [Deploy Confetti](plugins/deploy-confetti) celebrates a confirmed production rollout with emoji Codex picks for that release. The plugin README includes installation and hook setup.
 

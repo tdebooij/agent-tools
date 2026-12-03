@@ -1,0 +1,21 @@
+{
+  "name": "standup",
+  "version": "0.1.0",
+  "description": "Your standup as an interactive checklist card: tick, add and remove items, then Finalize to save the file and send it to your own Slack DM.",
+  "author": {
+    "name": "Tim de Booij"
+  },
+  "license": "MIT",
+  "interface": {
+    "displayName": "Standup",
+    "shortDescription": "Tick off your standup, send it to Slack",
+    "longDescription": "Shows the standup the standup skill writes as a checklist card. Tick items off (ticked items move up), add or remove items, then Finalize to write ~/standups/<date>.md and send it to your own Slack DM.",
+    "developerName": "Tim de Booij",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive"
+    ],
+    "defaultPrompt": "Make my standup."
+  },
+  "mcpServers": "./mcp.json"
+}

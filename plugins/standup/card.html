@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Standup</title>
+<style>
+:root{color-scheme:light dark;
+  --surface:#fffdf9;--ink:#29261f;--muted:#6a6358;--line:#ddd5c8;--wash:#f5f1ea;
+  --accent:#b4501f;--on:#fff;--ok:#2f7346;--bad:#b3261e;
+  font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:1px;color:var(--ink);background:var(--surface);accent-color:var(--accent)}
+main{padding:14px 16px}
+h1,h2,h3,p,ul{margin:0}
+h1{font-size:1.05rem;line-height:1.35;letter-spacing:-.01em}
+h2{font-size:.78rem;font-weight:650;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)}
+h3{font-size:.92rem;font-weight:650;margin-top:6px}
+a{color:var(--accent)}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;background:var(--wash);padding:.05em .3em;border-radius:4px}
+.muted{color:var(--muted)}.small{font-size:.85rem}
+.stack{display:flex;flex-direction:column;gap:14px}
+.head{display:flex;flex-direction:column;gap:6px}
+.bar{height:6px;border-radius:3px;background:var(--wash);overflow:hidden}.bar>span{display:block;height:100%;background:var(--ok);transition:width .25s}
+section{display:flex;flex-direction:column;gap:4px}
+ul.items{list-style:none;padding:0;display:flex;flex-direction:column}
+ul.items ul.items{padding-left:26px}
+li.item>.row{display:flex;align-items:flex-start;gap:8px;padding:3px 4px;border-radius:6px}
+li.item>.row:hover{background:var(--wash)}
+li.item label{display:flex;align-items:flex-start;gap:8px;flex:1;min-width:0;cursor:pointer}
+li.item input[type=checkbox]{width:17px;height:17px;margin:3px 0 0;flex:none;cursor:pointer}
+li.item .bullet{width:17px;flex:none;text-align:center;color:var(--muted)}
+li.item .text{overflow-wrap:anywhere}
+li.item.done>.row .text{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 60%,transparent)}
+button{font:inherit;color:inherit;cursor:pointer}
+.remove{flex:none;border:0;background:none;color:var(--muted);width:26px;height:26px;border-radius:6px;font-size:1.05rem;line-height:1;opacity:0}
+li.item>.row:hover .remove,.remove:focus-visible{opacity:1}
+@media (hover:none){.remove{opacity:.7}}
+.remove:hover{background:var(--line);color:var(--bad)}
+form.add{display:flex;gap:6px;padding:2px 4px 0 29px}
+form.add input{flex:1;min-width:0;font:inherit;font-size:.92rem;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:6px;padding:2px 6px}
+form.add input:hover{border-color:var(--line)}
+form.add input:focus{border-color:var(--accent);outline:none;background:var(--surface)}
+form.add button{display:none;border:1px solid var(--line);background:var(--wash);border-radius:6px;padding:0 10px;font-size:.88rem}
+form.add:focus-within button{display:block}
+.foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px}
+.primary{border:0;border-radius:8px;padding:7px 16px;background:var(--accent);color:var(--on);font-weight:650}
+.primary:disabled{opacity:.6;cursor:default}
+.state.ok{color:var(--ok)}.state.bad{color:var(--bad)}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::view-transition-group(*){animation-duration:.2s}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none}}
+</style>
+<style id="dark-palette" media="(prefers-color-scheme: dark)">
+:root{--surface:#1f1d1a;--ink:#f3ede3;--muted:#b9b0a3;--line:#4a443c;--wash:#2d2a25;--accent:#f0956a;--on:#2b1208;--ok:#8fd19e;--bad:#ff8a80}
+</style>
+</head><body><main id="root"><p class="muted small">Loading the standup…</p></main>
+<p id="announce" role="status" class="visually-hidden"></p>
+<script type="module">
+// ---------- theme ----------
+let hostTheme;
+function applyTheme() {
+  document.documentElement.style.colorScheme = hostTheme || 'light dark';
+  document.querySelector('meta[name="color-scheme"]').content = hostTheme || 'light dark';
+  document.getElementById('dark-palette').media = hostTheme === 'dark' ? 'all' : hostTheme === 'light' ? 'not all' : '(prefers-color-scheme: dark)';
+}
+const updateHost = context => { if (context?.theme === 'light' || context?.theme === 'dark') { hostTheme = context.theme; applyTheme(); } };
+
+// ---------- host bridge (MCP Apps) ----------
+const pending = new Map();
+let sequence = 0;
+const hostOrigin = document.referrer ? new URL(document.referrer).origin : '';
+const post = message => parent.postMessage({ jsonrpc: '2.0', ...message }, hostOrigin && hostOrigin !== 'null' ? hostOrigin : '*');
+function request(method, params, ms = 30000) {
+  return new Promise((resolve, reject) => {
+    const id = ++sequence;
+    const timeout = setTimeout(() => { pending.delete(id); reject(new Error('The host did not reply.')); }, ms);
+    pending.set(id, msg => { clearTimeout(timeout); msg.error ? reject(new Error(msg.error.message)) : resolve(msg.result); });
+    post({ id, method, params });
+  });
+}
+
+// ---------- state ----------
+let file = '', doc = null, base = '';   // base: the doc this card's tool call returned, to tell a stale draft
+let busy = false, state = { kind: '', text: '' }, lastAdd = 0;
+const root = document.getElementById('root');
+const announce = document.getElementById('announce');
+const nodes = new Map();                  // item id → its <li>, reused so a re-sort moves nodes instead of redrawing
+
+// A draft survives the card being drawn again; storage can be missing in a sandboxed frame.
+const key = () => `standup:${file}`;
+function saveDraft() { try { localStorage.setItem(key(), JSON.stringify({ base, doc })); } catch { /* the card still works */ } }
+function loadDraft() {
+  try { const d = JSON.parse(localStorage.getItem(key()) ?? 'null'); return d?.base === base ? d.doc : null; } catch { return null; }
+}
+
+// Ticked first, then open, then plain bullets: the order the standup skill writes, and the server keeps.
+const rank = i => (i.done === true ? 0 : i.done === false ? 1 : 2);
+const sorted = items => items.map((item, n) => ({ item, n })).sort((a, b) => rank(a.item) - rank(b.item) || a.n - b.n).map(x => x.item);
+
+// ---------- small builders ----------
+function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'text') el.textContent = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== false) el.append(kid instanceof Node ? kid : String(kid));
+  return el;
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+// Item texts: `code`, **bold**, [links](https://…).
+function inline(s) {
+  const parts = [];
+  let out = esc(s).replace(/`([^`]+)`/g, (_, c) => { parts.push(`<code>${c}</code>`); return `\u0000${parts.length - 1}\u0000`; });
+  out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)"]+)\)/g, (_, t, u) => `<a href="${u}" data-link>${t}</a>`);
+  return out.replace(/\u0000(\d+)\u0000/g, (_, n) => parts[n]);
+}
+const plain = s => String(s).replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*\*|`/g, '');
+document.addEventListener('click', async e => {
+  const a = e.target.closest?.('a[data-link]');
+  if (!a) return;
+  e.preventDefault();
+  try { await request('ui/open-link', { url: a.href }); } catch { /* the link text stays readable */ }
+});
+
+// ---------- the checklist ----------
+const allItems = () => doc.sections.flatMap(s => s.groups.flatMap(g => g.items.flatMap(i => [i, ...i.children])));
+function progress() {
+  const boxes = allItems().filter(i => i.done !== null);
+  return { done: boxes.filter(i => i.done).length, total: boxes.length };
+}
+
+// Moves the existing nodes into the new order, animated where view transitions exist.
+function reorder(list, items) {
+  const update = () => {
+    const focused = document.activeElement;
+    const move = Object.hasOwn(Element.prototype, 'moveBefore') ? n => list.moveBefore(n, null) : n => list.append(n);
+    for (const item of items) { const n = nodes.get(item.id); if (n) move(n); }
+    // append() drops focus from a moved checkbox (moveBefore keeps it).
+    if (focused && focused !== document.activeElement && focused.isConnected) focused.focus({ preventScroll: true });
+  };
+  if (list.startViewTransition) list.startViewTransition(update);
+  else if (document.startViewTransition) document.startViewTransition(update);
+  else update();
+}
+
+function itemNode(item, owner, parentItem) {
+  const li = h('li', { class: `item${item.done ? ' done' : ''}` });
+  li.style.viewTransitionName = `it-${item.id}`;
+  const text = h('span', { class: 'text' });
+  text.innerHTML = inline(item.text);
+  const mark = item.done === null
+    ? h('span', { class: 'bullet', 'aria-hidden': 'true' }, '•')
+    : h('input', { type: 'checkbox', checked: item.done, onchange: e => toggle(item, owner, parentItem, e.target.checked) });
+  li.append(h('div', { class: 'row' },
+    item.done === null ? h('div', { class: 'text-wrap', style: 'display:flex;gap:8px;flex:1;min-width:0' }, mark, text) : h('label', {}, mark, text),
+    h('button', { class: 'remove', type: 'button', 'aria-label': `Remove ${plain(item.text)}`, title: 'Remove', onclick: () => remove(item, owner, parentItem) }, '×')));
+  if (item.children.length) li.append(listNode(item.children, item));
+  nodes.set(item.id, li);
+  return li;
+}
+function listNode(items, parentItem, group) {
+  const ul = h('ul', { class: 'items' });
+  const owner = { get items() { return parentItem ? parentItem.children : group.items; }, set items(v) { if (parentItem) parentItem.children = v; else group.items = v; }, ul };
+  for (const item of items) ul.append(itemNode(item, owner, parentItem));
+  return ul;
+}
+function refreshItem(item) {
+  const li = nodes.get(item.id);
+  if (!li) return;
+  li.classList.toggle('done', item.done === true);
+  const box = li.querySelector(':scope>.row input[type=checkbox]');
+  if (box) box.checked = item.done === true;
+}
+
+function changed(message) {
+  saveDraft();
+  if (state.kind !== 'busy') state = { kind: 'dirty', text: 'Not finalized yet' };
+  drawHead(); drawFoot();
+  if (message) announce.textContent = message;
+}
+
+function toggle(item, owner, parentItem, done) {
+  item.done = done;
+  refreshItem(item);
+  for (const child of item.children) if (child.done !== null) { child.done = done; refreshItem(child); }
+  if (item.children.length) item.children = sorted(item.children);
+  if (parentItem && parentItem.done !== null) {
+    parentItem.done = parentItem.children.filter(c => c.done !== null).every(c => c.done);
+    refreshItem(parentItem);
+  }
+  const childList = nodes.get(item.id)?.querySelector(':scope>ul.items');
+  if (childList) reorder(childList, item.children);
+  owner.items = sorted(owner.items);
+  reorder(owner.ul, owner.items);
+  // The parent may move too, now that its children are all done (or not).
+  if (parentItem) {
+    const outer = nodes.get(parentItem.id)?.parentElement;
+    const group = outer && doc.sections.flatMap(s => s.groups).find(g => g.items.includes(parentItem));
+    if (group) { group.items = sorted(group.items); reorder(outer, group.items); }
+  }
+  changed(`${plain(item.text)} ${done ? 'ticked' : 'unticked'}`);
+}
+
+function remove(item, owner, parentItem) {
+  const li = nodes.get(item.id);
+  const next = li?.nextElementSibling?.querySelector('.remove') ?? li?.previousElementSibling?.querySelector('.remove');
+  owner.items = owner.items.filter(i => i !== item);
+  nodes.delete(item.id);
+  const update = () => li?.remove();
+  if (document.startViewTransition) document.startViewTransition(update); else update();
+  if (parentItem && parentItem.done !== null && parentItem.children.some(c => c.done !== null)) {
+    parentItem.done = parentItem.children.filter(c => c.done !== null).every(c => c.done);
+    refreshItem(parentItem);
+  }
+  (next ?? li?.closest('section')?.querySelector('form.add input'))?.focus();
+  changed(`${plain(item.text)} removed`);
+}
+
+function addForm(group, ul) {
+  const input = h('input', { type: 'text', placeholder: '+ Add item', 'aria-label': `Add an item${group.name ? ` to ${group.name}` : ''}`, maxlength: '500', enterkeyhint: 'done' });
+  return h('form', { class: 'add', onsubmit: e => {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+    // A list of plain bullets (Blockers) gets another plain bullet; anything else gets a checkbox.
+    const plainList = group.items.length > 0 && group.items.every(i => i.done === null);
+    const item = { id: `n${Date.now().toString(36)}${++lastAdd}`, text, done: plainList ? null : false, children: [] };
+    group.items.push(item);
+    const owner = { get items() { return group.items; }, set items(v) { group.items = v; }, ul };
+    ul.append(itemNode(item, owner, null));
+    group.items = sorted(group.items);
+    reorder(ul, group.items);
+    input.value = '';
+    changed(`${text} added`);
+  } }, input, h('button', { type: 'submit' }, 'Add'));
+}
+
+// ---------- drawing ----------
+const head = h('div', { class: 'head' });
+const foot = h('div', { class: 'foot' });
+function drawHead() {
+  const { done, total } = progress();
+  const name = file.split('/').pop();
+  head.replaceChildren(
+    h('h1', {}, ...(() => { const s = h('span'); s.innerHTML = inline(doc.title || 'Standup'); return [s]; })()),
+    total > 0 && h('div', { class: 'bar', role: 'progressbar', 'aria-label': 'Ticked off', 'aria-valuemin': '0', 'aria-valuemax': String(total), 'aria-valuenow': String(done) }, h('span', { style: `width:${Math.round(done / total * 100)}%` })),
+    h('p', { class: 'muted small' }, `${done} of ${total} done · ${name}`));
+}
+function drawFoot() {
+  foot.replaceChildren(
+    h('button', { class: 'primary', type: 'button', disabled: busy, onclick: finalize }, busy ? 'Finalizing…' : state.kind === 'ok' ? 'Finalize again' : 'Finalize'),
+    state.text && h('span', { class: `state small ${state.kind === 'ok' ? 'ok' : state.kind === 'bad' ? 'bad' : 'muted'}` }, state.text));
+}
+function draw() {
+  nodes.clear();
+  const sections = doc.sections.filter(s => s.heading || s.notes.length || s.groups.some(g => g.items.length)).map(section => {
+    const el = h('section', {}, section.heading && h('h2', { text: section.heading }));
+    for (const note of section.notes) { const p = h('p', { class: 'small' }); p.innerHTML = inline(note); el.append(p); }
+    if (!section.groups.length) section.groups.push({ name: null, items: [] });
+    for (const group of section.groups) {
+      const ul = listNode(group.items, null, group);
+      if (group.name) el.append(h('h3', { text: group.name }));
+      el.append(ul, addForm(group, ul));
+    }
+    return el;
+  });
+  drawHead(); drawFoot();
+  root.replaceChildren(h('div', { class: 'stack' }, head, ...sections, foot));
+}
+
+// ---------- finalize ----------
+async function finalize() {
+  if (busy) return;
+  busy = true; state = { kind: 'busy', text: '' }; drawFoot();
+  try {
+    const result = await request('tools/call', { name: 'standup_finalize', arguments: { file, doc } }, 60000);
+    if (result?.isError) throw new Error(result.content?.[0]?.text ?? 'The server refused it.');
+    const out = result?.structuredContent ?? {};
+    if (out.slack?.sent) state = { kind: 'ok', text: 'Saved · sent to your Slack DM' };
+    else {
+      // No Slack token (or it failed): the agent sends it with its own Slack tools.
+      const ask = `Standup finalized and saved to ${file}. The card could not send it to Slack (${out.slack?.reason ?? 'unknown'}). ` +
+        'Send the text below to me as a Slack DM to myself, unchanged, and reply only with whether it was sent.\n\n' + (out.slack?.text ?? '');
+      try {
+        await request('ui/message', { role: 'user', content: [{ type: 'text', text: ask }] });
+        state = { kind: 'ok', text: 'Saved · asked the agent to send it on Slack' };
+      } catch { state = { kind: 'bad', text: 'Saved, but not sent to Slack: no token set up, and the chat could not be reached.' }; }
+    }
+    announce.textContent = state.text;
+  } catch (error) {
+    state = { kind: 'bad', text: `Not saved: ${error.message}` };
+  } finally { busy = false; drawFoot(); }
+}
+
+// ---------- host messages ----------
+function render(result) {
+  const sc = result?.structuredContent;
+  if (!sc?.doc || !sc.file) return;
+  file = sc.file; base = JSON.stringify(sc.doc);
+  doc = loadDraft() ?? structuredClone(sc.doc);
+  state = loadDraft() ? { kind: 'dirty', text: 'Draft restored' } : { kind: '', text: '' };
+  draw();
+}
+
+window.addEventListener('message', e => {
+  if (e.source !== parent || (hostOrigin && hostOrigin !== 'null' && e.origin !== hostOrigin) || e.data?.jsonrpc !== '2.0') return;
+  const msg = e.data;
+  if (pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); }
+  else if (msg.method === 'ui/notifications/tool-result') render(msg.params);
+  else if (msg.method === 'ui/notifications/host-context-changed') updateHost(msg.params);
+  else if (msg.method === 'ui/resource-teardown') post({ id: msg.id, result: {} });
+});
+
+try {
+  const host = await request('ui/initialize', { appInfo: { name: 'standup', version: '0.1.0' }, appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] }, protocolVersion: '2026-01-26' });
+  updateHost(host.hostContext);
+  post({ method: 'ui/notifications/initialized', params: {} });
+  new ResizeObserver(() => post({ method: 'ui/notifications/size-changed', params: { height: Math.ceil(document.body.getBoundingClientRect().height) } })).observe(document.body);
+} catch { root.replaceChildren(h('p', { class: 'muted small' }, 'Open this standup in Claude, Codex or T3 Code.')); }
+</script></body></html>

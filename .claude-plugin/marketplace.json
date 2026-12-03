@@ -13,6 +13,11 @@
       "name": "pr-review-hud",
       "source": "./mods/pr-review-hud",
       "description": "Interactive PR review with a HUD: PR summary, a verdict (including 'redo'), and issues one at a time with side-by-side diffs and option buttons. Bring your own review points or use the defaults."
+    },
+    {
+      "name": "standup",
+      "source": "./plugins/standup",
+      "description": "Your standup as an interactive checklist card: tick, add and remove items, then Finalize to save it and send it to your own Slack DM."
     }
   ]
 }
