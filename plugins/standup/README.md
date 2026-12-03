@@ -28,37 +28,33 @@ The card is an [MCP App](https://modelcontextprotocol.io/extensions/apps/overvie
 
 For the full checklist, the skill uses Python 3, a signed-in GitHub CLI (`gh`), local chat history and access to your Harvest entries. Its date calculations use Europe/Amsterdam. The optional card needs Node.js 18 or newer on the host’s PATH.
 
-### 1. Install the skill
+### Install in Codex
+
+Install the skill globally and select Codex when prompted. The skill creates the Markdown checklist. For the interactive card, also run the two plugin commands.
 
 ```sh
 npx skills add tdebooij/agent-tools@standup -g
-```
-
-Choose the agents you use when prompted. The global install lets you ask for a standup from any project. Check for skill updates with `npx skills check`.
-
-### 2. Install the plugin
-
-Install the plugin for an interactive card. With the skill alone, you get a Markdown checklist in chat and on disk.
-
-**Claude Code** (desktop app, T3 Code, terminal):
-
-```sh
-claude plugin marketplace add tdebooij/agent-tools
-claude plugin install standup@agent-tools
-```
-
-Or in a chat: `/plugin install standup --marketplace tdebooij/agent-tools`. In the Claude desktop app without `/plugin`: **+** next to the prompt box → **Plugins** → **Add marketplace** `tdebooij/agent-tools` → **Add plugin**.
-
-**Codex:**
-
-```sh
 codex plugin marketplace add tdebooij/agent-tools
 codex plugin add standup@agent-tools
 ```
 
-Start a new chat afterwards: hosts load plugins when a chat starts.
+Start a new chat and ask “Make my standup”. To deliver it to your DMs, [connect Slack](#connect-slack).
 
-### 3. Allow Finalize without asking (optional)
+### Install in Claude
+
+Install the skill globally and select Claude Code when prompted. The skill creates the Markdown checklist. For the interactive card, also run the two plugin commands.
+
+```sh
+npx skills add tdebooij/agent-tools@standup -g
+claude plugin marketplace add tdebooij/agent-tools
+claude plugin install standup@agent-tools
+```
+
+In Claude desktop, you can also use **+ → Plugins → Add marketplace**, enter `tdebooij/agent-tools`, then choose **Add plugin**. In a Claude Code chat, use `/plugin install standup --marketplace tdebooij/agent-tools`.
+
+Start a new chat and ask “Make my standup”. To deliver it to your DMs, [connect Slack](#connect-slack).
+
+### Allow Finalize without asking (optional)
 
 Claude Code asks before the card calls `standup_finalize`. To allow it for good, add it to `permissions.allow` in `~/.claude/settings.json`:
 
@@ -68,7 +64,7 @@ Claude Code asks before the card calls `standup_finalize`. To allow it for good,
 
 T3 Code may still ask once itself.
 
-### 4. Connect Slack
+### Connect Slack
 
 Finalize sends the standup in one of three ways. The first one set up wins:
 
@@ -148,7 +144,7 @@ This posts to your own DM (**you** in the sidebar). Messages you send yourself d
 
 `STANDUP_SLACK_WEBHOOK`, `STANDUP_SLACK_VARIABLE` and `STANDUP_SLACK_TOKEN` in the host's environment override the file.
 
-### 5. Test it
+### Test it
 
 Send a test message with the same code Finalize uses, from a clone of this repo:
 

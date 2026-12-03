@@ -1,4 +1,4 @@
-# Looks good to meow · PR Review for Claude Code
+# Looks good to meow · PR Review
 
 ![The cat nudges one marked-up review card off the desk while the lamb watches.](../../docs/images/pr-review.jpg)
 
@@ -12,9 +12,23 @@ The desktop pane gives the code room. The bar above the prompt keeps the choices
 
 <img src="screenshots/prompt-bar.png" width="570" alt="Above the Claude prompt, the review bar offers one button per fix for the current finding.">
 
-## Install
+## Install in Claude
 
-In a Claude Code chat, run `/plugin install pr-review-hud --marketplace tdebooij/agent-tools`. In Claude desktop, open **+ → Plugins → Add marketplace**, enter `tdebooij/agent-tools`, then choose **Add plugin**. If your agent is Codex, follow the [Codex card guide](../../plugins/pr-review-hud/README.md).
+```sh
+claude plugin marketplace add tdebooij/agent-tools
+claude plugin install pr-review-hud@agent-tools
+```
+
+Or in a Claude Code chat, run `/plugin install pr-review-hud --marketplace tdebooij/agent-tools`. In Claude desktop, open **+ → Plugins → Add marketplace**, enter `tdebooij/agent-tools`, then choose **Add plugin**.
+
+## Install in Codex
+
+```sh
+codex plugin marketplace add tdebooij/agent-tools
+codex plugin add pr-review-hud@agent-tools
+```
+
+You need Node.js 18 or newer on the Codex PATH and a host that renders MCP App cards. In a new chat, ask “Review PR 123 with the pr-review-hud plugin.” [Using the review cards](../../plugins/pr-review-hud/README.md#review-your-first-pr)
 
 ## Usage
 

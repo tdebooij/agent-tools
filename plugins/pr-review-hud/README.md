@@ -1,4 +1,4 @@
-# Looks good to meow · PR Review for Codex
+# Looks good to meow · PR Review
 
 ![The cat nudges one marked-up review card off the desk while the lamb watches.](../../docs/images/pr-review.jpg)
 
@@ -10,7 +10,7 @@ Line 12 opens the biscuit tin even when the count is zero. Compare the fixes bel
 
 *Example review from the Royal Pantry. The lamb reported this one.*
 
-## Review your first PR
+## Install in Codex
 
 Look for **PR Review HUD** in the Codex marketplace. You need Node.js 18 or newer on the Codex PATH and a host that draws MCP App cards.
 
@@ -19,7 +19,18 @@ codex plugin marketplace add tdebooij/agent-tools
 codex plugin add pr-review-hud@agent-tools
 ```
 
-Start a new chat and ask **“Review PR 123 with the pr-review-hud plugin”** or **“Review the current branch with the pr-review-hud plugin.”**
+## Install in Claude
+
+```sh
+claude plugin marketplace add tdebooij/agent-tools
+claude plugin install pr-review-hud@agent-tools
+```
+
+Start a new chat and run `/pr-review-hud 123` with your PR number. The [Claude guide](../../mods/pr-review-hud/README.md#usage) covers the desktop pane, terminal and T3 Code.
+
+## Review your first PR
+
+In a new Codex chat, ask **“Review PR 123 with the pr-review-hud plugin”** or **“Review the current branch with the pr-review-hud plugin.”**
 
 - **Read the verdict.** The overview explains what the change solves, how it works, and whether to merge it, fix issues first or rethink the approach.
 - **Pick a fix.** Read the code and compare the options. Click one, press its number or type your own answer. A choice goes to the chat as your message. Codex applies your choice before moving on.

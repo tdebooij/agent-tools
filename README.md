@@ -4,18 +4,20 @@
 
 The cat runs the front desk. The lamb has eaten Friday. Luckily, your agent still has the receipts.
 
-These are the tools I use to remember what I worked on, keep a timer beside the work, get through a code review and celebrate when a release actually reaches people. Pick the job you want a hand with and click its name for the guide.
+These are the tools I use to remember what I worked on, keep a timer beside the work, get through a code review and celebrate when a release actually reaches people. Pick a tool and follow the link for your agent.
 
 ## Pick a tool
 
 | Tool | What you get | Where it works |
 | --- | --- | --- |
-| **[The Daily Bleêêht](https://github.com/tdebooij/agent-tools/blob/main/plugins/standup/README.md)** | Turn your last working day into a checklist from Harvest, GitHub and agent chats. Tick what's done, carry the rest forward and send the finished edition to your own Slack DM. | Claude Code, Codex, T3 Code |
-| **[Harvest Timesheep](https://github.com/tdebooij/agent-tools/blob/main/plugins/harvest-live/README.md)** | Your first work message can fill in a Harvest project, task and description. Adjust the suggestion, then press Start or Switch. Particularly handy at 16:59. | Claude Code, Codex desktop, T3 Code |
-| **[Looks good to meow · PR Review](https://github.com/tdebooij/agent-tools/blob/main/plugins/pr-review-hud/README.md)** | Get a verdict on a pull request, then tackle one issue at a time. Compare the proposed diffs and choose which fix your agent should make. | Claude Code, Codex, T3 Code |
-| ↳ [Tim’s 9to5 PR checklist](https://github.com/tdebooij/agent-tools/blob/main/.agents/skills/tim-pr-review/README.md) | Optional rules for the reviewer. Check the diff against the 9to5 web conventions and flag things like counting biscuits in three browsers when the pantry already knows the answer. The checklist also works on its own in chat. | Claude Code, Codex, T3 Code |
-| **[Deploy Confetti](https://github.com/tdebooij/agent-tools/blob/main/plugins/deploy-confetti/README.md)** | Follow the merged commit all the way to production. When the live revision checks out, your agent picks emoji for what shipped and celebrates once. | Codex desktop |
-| **[Mand!](https://github.com/tdebooij/agent-tools/blob/main/.agents/skills/mand/README.md)** | Got six paragraphs back when you needed two sentences? Type `/mand` to keep the result, the next action and the warning buried near the end. | Claude Code, Codex, other skill-aware agents |
+| **The Daily Bleêêht** ([Codex](https://github.com/tdebooij/agent-tools/blob/main/plugins/standup/README.md#install-in-codex), [Claude](https://github.com/tdebooij/agent-tools/blob/main/plugins/standup/README.md#install-in-claude)) | Turn your last working day into a checklist from Harvest, GitHub and agent chats. Tick what's done, carry the rest forward and send the finished edition to your own Slack DM. | Claude Code, Codex, T3 Code |
+| **Harvest Timesheep** ([Codex](https://github.com/tdebooij/agent-tools/blob/main/plugins/harvest-live/README.md#install-in-codex), [Claude](https://github.com/tdebooij/agent-tools/blob/main/mods/harvest-live/README.md#install-in-claude)) | Your first work message can fill in a Harvest project, task and description. Adjust the suggestion, then press Start or Switch. Particularly handy at 16:59. | Claude Code, Codex desktop, T3 Code |
+| **Looks good to meow · PR Review** ([Codex](https://github.com/tdebooij/agent-tools/blob/main/plugins/pr-review-hud/README.md#install-in-codex), [Claude](https://github.com/tdebooij/agent-tools/blob/main/mods/pr-review-hud/README.md#install-in-claude)) | Get a verdict on a pull request, then tackle one issue at a time. Compare the proposed diffs and choose which fix your agent should make. | Claude Code, Codex, T3 Code |
+| ↳ **Tim’s 9to5 PR checklist** ([Codex](https://github.com/tdebooij/agent-tools/blob/main/.agents/skills/tim-pr-review/README.md#install-in-codex), [Claude](https://github.com/tdebooij/agent-tools/blob/main/.agents/skills/tim-pr-review/README.md#install-in-claude)) | Optional rules for the reviewer. Check the diff against the 9to5 web conventions and flag things like counting biscuits in three browsers when the pantry already knows the answer. The checklist also works on its own in chat. | Claude Code, Codex, T3 Code |
+| **Deploy Confetti** ([Codex](https://github.com/tdebooij/agent-tools/blob/main/plugins/deploy-confetti/README.md#install-in-codex)) | Follow the merged commit all the way to production. When the live revision checks out, your agent picks emoji for what shipped and celebrates once. | Codex desktop |
+| **Mand!** ([Codex](https://github.com/tdebooij/agent-tools/blob/main/.agents/skills/mand/README.md#install-in-codex), [Claude](https://github.com/tdebooij/agent-tools/blob/main/.agents/skills/mand/README.md#install-in-claude)) | Got six paragraphs back when you needed two sentences? Type `/mand` to keep the result, the next action and the warning buried near the end. | Claude Code, Codex, other skill-aware agents |
+
+Codex plugins also work in **T3 Code** when you run Codex there. Deploy Confetti’s celebration requires the Codex desktop app.
 
 ## Take one for a spin
 

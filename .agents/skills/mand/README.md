@@ -14,13 +14,23 @@
 
 It keeps the language of the original and uses the short sentences, active voice and common words of Simplified Technical English. For text of your own, type `/mand` followed by the passage. [ASD-STE100](https://www.asd-ste100.org/)
 
-## Install
+## Install in Codex
 
 ```sh
-npx skills add tdebooij/agent-tools@mand
+npx skills add tdebooij/agent-tools@mand --agent codex
 ```
 
-Use it in Claude Code, Codex or another agent that loads skills. Append `-g` to install across projects.
+Append `-g` to use Mand! across projects. After a long answer in Codex, type `/mand`.
+
+## Install in Claude
+
+```sh
+npx skills add tdebooij/agent-tools@mand --agent claude-code
+```
+
+Append `-g` to use Mand! across projects. After a long answer in Claude Code, type `/mand`.
+
+Mand! also works in other agents that load skills. Run `npx skills add tdebooij/agent-tools@mand` to choose an agent.
 
 ## Why “mand”?
 

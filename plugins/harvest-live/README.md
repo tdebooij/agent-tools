@@ -1,22 +1,24 @@
-# Harvest Timesheep for Codex
+# Harvest Timesheep
 
 ![The cat inspects three time cards with identical biscuit prints. The crowned lamb holds the evidence.](../../docs/images/timesheep.jpg)
 
 **“What did you spend the last hour on?” The lamb would like to bill it to biscuits.**
 
-Your first work message gives Codex enough context to suggest a Harvest project, task and description. The card sits beside the conversation. You can correct all three fields before starting the timer. If another entry is running, **Switch timer** starts a fresh one and preserves the time and description on the previous entry.
+Your first work message gives your agent enough context to suggest a Harvest project, task and description. Check all three before you start the timer. In Codex desktop it appears as a card beside the conversation. Claude Code puts it above the prompt, and Claude in T3 Code shows the card.
+
+**Choose your setup:** [Codex desktop](#install-in-codex) · [Claude Code](#install-in-claude) · [Claude in T3 Code](../../mods/harvest-live/README.md#in-t3-code)
 
 <img src="screenshots/timer-proposal.png" width="700" alt="Harvest Live proposes Royal Pantry’s Biscuit inventory project, Quality control, and a recount of the biscuits. The Start timer button is ready.">
 
-After you press **Start timer**, the proposal folds down to two lines. Click the summary to read the full description or reopen the controls.
+After you press **Start timer**, the proposal folds down to two lines. If another entry is running, **Switch timer** starts a fresh one and preserves the previous entry’s time and description. Click the summary to read the full description or reopen the controls.
 
 <img src="screenshots/running-timer.png" width="700" alt="The collapsed Biscuit inventory timer shows the recount description and Running · 17m in dark mode.">
 
 *Both screenshots use fictional Royal Pantry data. Seventeen minutes and the count is still short.*
 
-## Install
+## Install in Codex
 
-You need Codex desktop and Node.js 18 or newer on the Codex PATH. Each person connects their own Harvest account. If you use Claude Code, see the [prompt-band edition](../../mods/harvest-live/README.md).
+For the Codex desktop plugin, you need Node.js 18 or newer on the Codex PATH. Each person connects their own Harvest account.
 
 ```sh
 codex plugin marketplace add tdebooij/agent-tools
@@ -25,7 +27,18 @@ codex plugin add harvest-live@agent-tools
 
 The card and hook appear in Codex as **Harvest Live**. To enable automatic cards, open `/hooks` in the Codex CLI and trust its `UserPromptSubmit` hook. In a new desktop chat, ask **“Open Harvest Live”** to connect your account.
 
+## Install in Claude
+
+```sh
+claude plugin marketplace add tdebooij/agent-tools
+claude plugin install harvest-live@agent-tools
+```
+
+Use Claude Code 2.1.325 or newer. After installation, [connect your Harvest account in the band](../../mods/harvest-live/README.md#connect-your-harvest-account). For Claude in T3 Code, follow the [card setup](../../mods/harvest-live/README.md#in-t3-code).
+
 ## Connect your Harvest account
+
+In the Codex card or the shared T3 Code card:
 
 1. Expand **Harvest account** and select **Create a personal access token on Harvest**. Paste the token into the card's password field and press **Connect account**.
 2. Choose a Harvest workspace if you have several. The card shows the verified user and workspace. If you arrived from a work request, it keeps the proposed description and any project and task it can match.

@@ -6,7 +6,7 @@
 
 You merge the fix for the biscuit dispenser. CI goes green. Somewhere, a lamb is still pressing a button and getting zero biscuits. Deploy Confetti gives Codex the job of finding out when the fix actually reaches production. Once it confirms the live revision, the open Codex desktop app celebrates once. For this release, 🍪 would be a reasonable artistic choice.
 
-## Invite the lamb
+## Install in Codex
 
 You need Codex desktop with the built-in confetti tool and Python 3 on your PATH. For GitHub.com Actions, sign in to the GitHub CLI with read access to the pull request and workflow run.
 

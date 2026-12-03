@@ -1,4 +1,4 @@
-# Harvest Timesheep for Claude Code
+# Harvest Timesheep
 
 ![The cat inspects three time cards with identical biscuit prints. The crowned lamb holds the evidence.](../../docs/images/timesheep.jpg)
 
@@ -10,7 +10,7 @@ Put the timer where the work starts. On the first in-hours prompt in a chat each
 
 *The native Claude Code band in demo mode. You can try it with made-up projects before connecting an account.*
 
-## Install
+## Install in Claude
 
 Requires Claude Code 2.1.325 or newer. Run `claude update` if needed.
 
@@ -20,6 +20,15 @@ claude plugin install harvest-live@agent-tools
 ```
 
 From a Claude Code chat, use `/plugin install harvest-live --marketplace tdebooij/agent-tools` and choose a scope. In Claude desktop, open **+ → Plugins → Add marketplace**, enter `tdebooij/agent-tools`, then choose **Add plugin**.
+
+## Install in Codex
+
+```sh
+codex plugin marketplace add tdebooij/agent-tools
+codex plugin add harvest-live@agent-tools
+```
+
+You need Codex desktop and Node.js 18 or newer on its PATH. Trust the Harvest Live hook in `/hooks` for automatic cards, then open a new chat. [Connect your account in the Codex card](../../plugins/harvest-live/README.md#connect-your-harvest-account)
 
 ## Demo mode
 
