@@ -29,10 +29,13 @@ li.item .bullet{width:17px;flex:none;text-align:center;color:var(--muted)}
 li.item .text{overflow-wrap:anywhere}
 li.item.done>.row .text{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 60%,transparent)}
 button{font:inherit;color:inherit;cursor:pointer}
-.remove{flex:none;border:0;background:none;color:var(--muted);width:26px;height:26px;border-radius:6px;font-size:1.05rem;line-height:1;opacity:0}
-li.item>.row:hover .remove,.remove:focus-visible{opacity:1}
-@media (hover:none){.remove{opacity:.7}}
-.remove:hover{background:var(--line);color:var(--bad)}
+.act{flex:none;border:0;background:none;color:var(--muted);width:26px;height:26px;border-radius:6px;font-size:1.05rem;line-height:1;opacity:0}
+li.item>.row:hover .act,.act:focus-visible{opacity:1}
+@media (hover:none){.act{opacity:.7}}
+.act:hover{background:var(--line);color:var(--ink)}
+.remove:hover{color:var(--bad)}
+.edit{font-size:.95rem}
+input.edit-text{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--accent);border-radius:6px;padding:0 6px;outline:none}
 form.add{display:flex;gap:6px;padding:2px 4px 0 29px}
 form.add input{flex:1;min-width:0;font:inherit;font-size:.92rem;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:6px;padding:2px 6px}
 form.add input:hover{border-color:var(--line)}
@@ -156,7 +159,8 @@ function itemNode(item, owner, parentItem) {
     : h('input', { type: 'checkbox', checked: item.done, onchange: e => toggle(item, owner, parentItem, e.target.checked) });
   li.append(h('div', { class: 'row' },
     item.done === null ? h('div', { class: 'text-wrap', style: 'display:flex;gap:8px;flex:1;min-width:0' }, mark, text) : h('label', {}, mark, text),
-    h('button', { class: 'remove', type: 'button', 'aria-label': `Remove ${plain(item.text)}`, title: 'Remove', onclick: () => remove(item, owner, parentItem) }, '×')));
+    h('button', { class: 'act edit', type: 'button', 'aria-label': `Edit ${plain(item.text)}`, title: 'Edit text', onclick: () => edit(item, text) }, '✎'),
+    h('button', { class: 'act remove', type: 'button', 'aria-label': `Remove ${plain(item.text)}`, title: 'Remove', onclick: () => remove(item, owner, parentItem) }, '×')));
   if (item.children.length) li.append(listNode(item.children, item));
   nodes.set(item.id, li);
   return li;
@@ -202,6 +206,40 @@ function toggle(item, owner, parentItem, done) {
     if (group) { group.items = sorted(group.items); reorder(outer, group.items); }
   }
   changed(`${plain(item.text)} ${done ? 'ticked' : 'unticked'}`);
+}
+
+// Swaps the text for an input: Enter or leaving the field keeps the change, Escape cancels it.
+// The raw text shows, so links stay editable as [label](url).
+function edit(item, text) {
+  if (text.hidden) return;
+  const row = text.closest('.row');
+  const button = row.querySelector('.edit');
+  const input = h('input', { type: 'text', class: 'edit-text', value: item.text, maxlength: '2000', 'aria-label': 'Item text', enterkeyhint: 'done' });
+  // The text sits inside the checkbox's label; the input goes after the label so a click in it doesn't tick.
+  const anchor = text.closest('label') ?? text.parentElement;
+  let open = true;
+  const close = save => {
+    if (!open) return;
+    open = false;
+    const value = input.value.replace(/\s*\n\s*/g, ' ').trim();
+    input.remove();
+    text.hidden = false;
+    if (anchor.tagName === 'LABEL') anchor.hidden = false;
+    button.focus({ preventScroll: true });
+    if (!save || !value || value === item.text) return;
+    item.text = value;
+    text.innerHTML = inline(value);
+    changed(`${plain(value)} saved`);
+  };
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); close(true); }
+    else if (e.key === 'Escape') { e.preventDefault(); close(false); }
+  });
+  input.addEventListener('blur', () => close(true));
+  if (anchor.tagName === 'LABEL') { anchor.hidden = true; anchor.after(input); }
+  else { text.hidden = true; text.after(input); }
+  input.focus();
+  input.select();
 }
 
 function remove(item, owner, parentItem) {

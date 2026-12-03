@@ -3,7 +3,7 @@
 The [`standup`](../../.agents/skills/standup/SKILL.md) skill's checklist as an interactive card in the chat:
 
 - **Tick items off.** A ticked item moves to the top of its project, as the skill writes them. Ticking a parent ticks its sub-items; ticking all sub-items ticks the parent.
-- **Add and remove items** per project or section. Blockers stay plain bullets.
+- **Add, edit and remove items** per project or section: ✎ edits an item's text (Enter keeps it, Esc cancels), × removes it. Blockers stay plain bullets.
 - **Finalize** writes `~/standups/<date>.md` and sends the standup to you on Slack, so you can read it on your phone.
 
 Until you finalize, your edits stay in the card (and survive the card being redrawn), so ticking never asks for permission. Finalize is the card's only call to its server.
@@ -60,7 +60,7 @@ Finalize sends the standup in one of three ways. The first one set up wins:
 
 | Way | Needs | Message looks like |
 | --- | --- | --- |
-| [Workflow Builder webhook](#workflow-builder-webhook-recommended) | any Slack member, no admin | plain text: ✅/⬜, projects, labels like `#521` |
+| [Workflow Builder webhook](#workflow-builder-webhook-recommended) | a paid Slack plan; members can build one by default, no app install | plain text: ☑️/🔲 and projects, no PR links |
 | [Slack app user token](#slack-app-user-token) | permission to install apps | bold and clickable PR links |
 | Nothing set up | a Slack tool in the agent (e.g. the Claude Slack connector) | the card asks the agent to send it |
 
@@ -68,12 +68,39 @@ Both settings live in `~/.config/standup/slack.json`.
 
 #### Workflow Builder webhook (recommended)
 
-1. In Slack: **Tools → Workflow Builder → New Workflow → Build Workflow**.
-2. Pick **From a webhook** as the start. Under **Set up variables**, add one: key `standup`, type **Text**.
-3. Add a step: **Messages → Send a message to a person**, and pick yourself.
-4. In the message box, insert the variable with the **{}** button and choose `standup`. Typing `{{standup}}` yourself doesn't work: Slack only fills in variables inserted with the picker.
-5. **Publish**. Open the trigger again and copy the webhook URL (`https://hooks.slack.com/triggers/…`).
-6. Save it, readable only by you:
+<img src="assets/the-daily-bleeeht.png" width="160" alt="A stern ginger cat in a postman's cap hands over a checklist that a crowned lamb is happily chewing">
+
+Suggested look: name the workflow **The Daily Bleêêht** and use [this avatar](assets/the-daily-bleeeht.png) (512×512 PNG) as its icon. Slack shows the workflow's name on the messages it sends, so your standup arrives from a lamb that has already eaten half of it.
+
+Webhook workflows need a paid Slack plan, and your workspace admins can turn off webhooks in workflows for members. Any member can build one by default. You don't need an app or an install approval. These steps are for the Slack desktop app, and Slack moves its menus around now and then, so the wording on your screen may differ a little.
+
+**Create the workflow**
+
+1. In the sidebar, click **Agents & tools**. In older versions it's **Tools**, sometimes under **More**.
+2. Under **Workflows**, click **New** (top right), then **Build Workflow**.
+
+**Start it from a webhook, with one variable**
+
+3. Under **Start the workflow**, click **Choose an event** → **From a webhook**.
+4. Add a variable: key `standup`, data type **Text**. Leave out the other variables: every variable must be in each request, or the workflow fails. Slack shows a preview of the HTTP body: one `standup` key with a text value.
+5. Click **Done**, then **Continue**.
+
+**Send the variable to yourself**
+
+6. Click **Add Step**, open **Messages**, and pick **Send a message to a person**. You can also type "message" in the step search.
+7. As the recipient, select yourself (your own name, not **Person who used this workflow**: a webhook has no person who used it).
+8. In the message box, click **Insert a variable** (in some places a `{}` button) and choose `standup`. Don't type `{{standup}}` or anything else: the variable is the whole message.
+9. Click **Save**.
+
+**Name, icon and publish**
+
+10. Click the workflow's icon in the top-left corner of Workflow Builder. Set the name to **The Daily Bleêêht**, and an optional description such as "My standup, slightly chewed". Click **Upload** and choose [`assets/the-daily-bleeeht.png`](assets/the-daily-bleeeht.png). Click **Save**.
+11. Click **Finish Up** (top right), check the details and permissions, and click **Publish**.
+
+**Copy the webhook URL**
+
+12. In the workflow, click the pencil icon next to **From a webhook**. Copy the web request URL. It starts with `https://hooks.slack.com/triggers/`.
+13. Save it, readable only by you:
 
    ```sh
    mkdir -p ~/.config/standup
@@ -83,7 +110,14 @@ Both settings live in `~/.config/standup/slack.json`.
    chmod 600 ~/.config/standup/slack.json
    ```
 
-The webhook URL is a secret: anyone with it can post the workflow's message to you. Don't commit it.
+The webhook URL is a secret: anyone with it can post the workflow's message to you. Don't commit it. If it leaks, **Regenerate URL** in the same place gives you a new one; the old one stops working.
+
+Good to know:
+
+- **Plain text only.** Workflow Builder shows the variable as plain text, so the standup uses ☑️/🔲 and leaves out PR and issue links. Slack formatting like `*bold*` would show the asterisks.
+- **One request per second** per webhook workflow. Finalize sends one.
+- **Changing it later:** open **Agents & tools** → **Workflows** → **Managed by you**, then click the pencil icon next to the workflow. Click the workflow's name (top left) to change the name or icon. Publish again afterwards. You can't change the trigger of a published workflow: to start over, make a copy with a new trigger.
+- **To change the icon of an existing workflow,** the help pages only say "custom image" under the workflow's details. If **Upload** doesn't appear there, set the icon while building, as in step 10.
 
 #### Slack app user token
 
@@ -111,7 +145,7 @@ node -e "import('./plugins/standup/slack.mjs').then(async m => console.log(await
 ## Use
 
 1. Ask for your standup. The skill gathers Harvest, GitHub and your chats, saves `~/standups/<today>.md`, and shows the card.
-2. Tick, add and remove items in the card.
+2. Tick, add, edit (✎) and remove (×) items in the card.
 3. Press **Finalize**. The card says where it went: "sent to Slack", or "asked the agent to send it" when Slack isn't set up.
 
 Unticked items carry over to the next standup.
@@ -121,7 +155,8 @@ Unticked items carry over to the next standup.
 - **No card, only Markdown.** The plugin isn't loaded (install it and start a new chat), or the host doesn't draw MCP App cards.
 - **"Asked the agent to send it on Slack".** No webhook or token was found, or Slack refused it; the card shows the reason. Check `~/.config/standup/slack.json` and run the test above.
 - **The Slack message is empty or shows `{{standup}}`.** The variable was typed into the workflow message instead of inserted with **{}**. Edit the step, insert it with the picker, and publish again.
-- **`webhook: HTTP 4xx`.** The workflow isn't published, or the URL is wrong or was regenerated.
+- **`webhook: HTTP 4xx`.** The workflow isn't published, the URL is wrong or was regenerated, or the variable key isn't exactly `standup` (it must match `"variable"` in `slack.json`).
+- **Finalize says "sent", but nothing arrives.** Open the workflow from **Managed by you** and check that the message step sends to you (not **Person who used this workflow**), and that it's published.
 - **`auth.test: invalid_auth` / `not_authed`.** The token is wrong or revoked; reinstall the app and copy a new one.
 - **"… is not in ~/standups".** The card only writes files in `~/standups/` (or `STANDUP_DIR`).
 

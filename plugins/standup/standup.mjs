@@ -92,7 +92,7 @@ export function slackInline(text) {
   const held = text.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, t, u) => { links.push(`<${u}|${escSlack(t).replace(/\|/g, '¦')}>`); return `\u0000${links.length - 1}\u0000`; });
   return escSlack(held).replace(/\*\*([^*]+)\*\*/g, '*$1*').replace(/\u0000(\d+)\u0000/g, (_, i) => links[i]);
 }
-const mark = item => (item.done === true ? '✅ ' : item.done === false ? '⬜ ' : '• ');
+const mark = item => (item.done === true ? '☑️ ' : item.done === false ? '🔲 ' : '• ');
 
 export function slackText(doc) {
   const out = [];
@@ -101,20 +101,23 @@ export function slackText(doc) {
     if (out.length) out.push('');
     if (section.heading) out.push(`*${slackInline(section.heading)}*`);
     out.push(...section.notes.map(slackInline));
-    for (const group of section.groups.filter(g => g.items.length)) {
+    section.groups.filter(g => g.items.length).forEach((group, i) => {
+      if (i > 0 && group.name) out.push('');
       if (group.name) out.push(`_${slackInline(group.name)}_`);
       for (const item of group.items) {
         out.push(`${mark(item)}${slackInline(item.text)}`);
         for (const child of item.children ?? []) out.push(`  ${mark(child)}${slackInline(child.text)}`);
       }
-    }
+    });
   }
   return out.join('\n');
 }
 
 // Plain text for a Workflow Builder webhook, which shows its variables as plain text:
-// no bold, link labels without their URLs.
-const plainInline = text => text.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '$1').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/`/g, '');
+// no bold, no PR or issue links.
+// "Topic ([#521](url), [#522](url))" → "Topic": the link list goes, other links keep their label.
+const LINK_LIST = /\s*\((?:\s*\[[^\]]+\]\([^)\s]+\)\s*,?)+\)/g;
+const plainInline = text => text.replace(LINK_LIST, '').replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '$1').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/`/g, '');
 export function plainText(doc) {
   const out = [];
   if (doc.title) out.push(plainInline(doc.title));
@@ -122,13 +125,14 @@ export function plainText(doc) {
     if (out.length) out.push('');
     if (section.heading) out.push(plainInline(section.heading).toUpperCase());
     out.push(...section.notes.map(plainInline));
-    for (const group of section.groups.filter(g => g.items.length)) {
+    section.groups.filter(g => g.items.length).forEach((group, i) => {
+      if (i > 0 && group.name) out.push('');
       if (group.name) out.push(`${plainInline(group.name)}:`);
       for (const item of group.items) {
         out.push(`${mark(item)}${plainInline(item.text)}`);
         for (const child of item.children ?? []) out.push(`  ${mark(child)}${plainInline(child.text)}`);
       }
-    }
+    });
   }
   return out.join('\n');
 }

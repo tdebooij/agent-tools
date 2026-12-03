@@ -31,9 +31,13 @@ const SAMPLE = `# Standup Thursday 3 Dec — 8h: OmgevingsAlert 6h, Internal 2h
 `;
 
 // One server process per run, as hosts may start one per turn.
+const isolated = mkdtempSync(join(tmpdir(), 'standup-config-'));
+process.on('exit', () => rmSync(isolated, { recursive: true, force: true }));
 function run(calls, env) {
   return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [fileURLToPath(new URL('./server.mjs', import.meta.url))], { env: { ...process.env, ...env } });
+    // Never the real Slack config: an empty config folder and no Slack variables unless a test sets them.
+    const clean = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('STANDUP_')));
+    const child = spawn(process.execPath, [fileURLToPath(new URL('./server.mjs', import.meta.url))], { env: { ...clean, XDG_CONFIG_HOME: isolated, ...env } });
     let out = '', err = '';
     child.stdout.on('data', d => { out += d; });
     child.stderr.on('data', d => { err += d; });
@@ -78,8 +82,8 @@ test('leaves out empty sections', () => {
 test('Slack text: marks, links and escaping', () => {
   const text = slackText(sortDoc(parse(SAMPLE)));
   assert.match(text, /^\*Standup Thursday/);
-  assert.match(text, /\n_OmgevingsAlert_\n✅ Nuxt 4\.7 \(<https:\/\/github\.com\/o\/website\/pull\/204\|website#204>\)\n⬜ Homepage/);
-  assert.match(text, /  ✅ Check content action/);
+  assert.match(text, /\n_OmgevingsAlert_\n☑️ Nuxt 4\.7 \(<https:\/\/github\.com\/o\/website\/pull\/204\|website#204>\)\n🔲 Homepage/);
+  assert.match(text, /  ☑️ Check content action/);
   assert.match(text, /• Homepage runs on mocked data; needs &lt;backend&gt; &amp; endpoints/);
   assert.doesNotMatch(text, /\[x\]|\]\(/);
 });
@@ -163,7 +167,7 @@ test('finalize with a token posts to your own DM', async () => {
     assert.equal(seen[0].auth, 'Bearer xoxp-test');
     assert.equal(seen[1].body.users, 'U1');
     assert.equal(seen[2].body.channel, 'D1');
-    assert.match(seen[2].body.text, /✅ Nuxt/);
+    assert.match(seen[2].body.text, /☑️ Nuxt/);
   } finally { slack.close(); f.done(); }
 });
 
@@ -185,7 +189,10 @@ test('finalize with a Workflow Builder webhook posts plain text in the variable'
     assert.equal(seen.length, 1);
     const text = seen[0].standup;
     assert.match(text, /^Standup Thursday/);
-    assert.match(text, /\nOmgevingsAlert:\n✅ Nuxt 4\.7 \(website#204\)\n⬜ Homepage/);
+    assert.match(text, /\nOmgevingsAlert:\n☑️ Nuxt 4\.7\n🔲 Homepage redesign\n/);
+    assert.match(text, /\n\u2003\u2003☑️ Check content action\n/);
+    assert.doesNotMatch(text, /#\d/);
+    assert.match(text, /\n\nInternal:\n/);
     assert.match(text, /\nBLOCKERS\n• Homepage runs on mocked data; needs <backend> & endpoints/);
     assert.doesNotMatch(text, /https?:|\*/);
   } finally { hook.close(); f.done(); }
