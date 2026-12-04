@@ -100,7 +100,7 @@ test('only files in the standups folder', () => {
   } finally { delete process.env.STANDUP_DIR; f.done(); }
 });
 
-test('lists the show tool with the card, finalize for the card only', async () => {
+test('lists the show tool with the card, finalize for the card and the agent', async () => {
   const [init, list, resources, read] = await run([
     ['initialize', { protocolVersion: '2025-11-25' }], ['tools/list'], ['resources/list'], ['resources/read', { uri: 'ui://standup/card-v1.html' }],
   ]);
@@ -108,10 +108,20 @@ test('lists the show tool with the card, finalize for the card only', async () =
   const byName = Object.fromEntries(list.result.tools.map(t => [t.name, t]));
   assert.equal(byName.standup_show._meta.ui.resourceUri, resources.result.resources[0].uri);
   assert.equal(byName.standup_show._meta['openai/outputTemplate'], resources.result.resources[0].uri);
-  assert.deepEqual(byName.standup_finalize._meta.ui.visibility, ['app']);
+  assert.deepEqual(byName.standup_finalize._meta.ui.visibility, ['model', 'app']);
   assert.equal(read.result.contents[0].mimeType, 'text/html;profile=mcp-app');
   assert.match(read.result.contents[0].text, /ui\/message/);
   assert.match(read.result.contents[0].text, /standup_finalize/);
+});
+
+test('bundled in the Claude Code mod, the tools carry no card outside T3 Code', async () => {
+  const gate = { STANDUP_CARD_ONLY_ENTRYPOINT: 't3-code' };
+  const [list, resources] = await run([['tools/list'], ['resources/list']], { ...gate, CLAUDE_CODE_ENTRYPOINT: 'claude-desktop' });
+  assert.deepEqual(list.result.tools.map(t => t.name), ['standup_show', 'standup_finalize']);
+  assert.ok(list.result.tools.every(t => t._meta === undefined));
+  assert.deepEqual(resources.result.resources, []);
+  const [inT3] = await run([['tools/list']], { ...gate, CLAUDE_CODE_ENTRYPOINT: 't3-code' });
+  assert.ok(inT3.result.tools[0]._meta.ui.resourceUri);
 });
 
 test('show, then finalize without Slack: saves the file and hands Slack to the agent', async () => {

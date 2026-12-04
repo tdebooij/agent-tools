@@ -96,7 +96,7 @@ Rules for the content:
 
 ## 7. Show it as a card
 
-If the `standup_show` tool is available (from the `standup` plugin; hosts may add a namespace, e.g. `mcp__plugin_standup_standup-card__standup_show`), call it with the file you just saved. The host draws an interactive checklist: Tim ticks items off (ticked items move to the top of their group), adds and removes items, and presses **Finalize**, which writes the file and sends the standup to Tim's own Slack DM. In hosts known to draw the card (T3 Code, Codex) don't repeat the markdown in the chat; one line with the file path as a link is enough. Everywhere else, also show the markdown as below, since the card may not be drawn there.
+If the `standup_show` tool is available (from the `standup` plugin; hosts may add a namespace, e.g. `mcp__plugin_standup_standup-card__standup_show`), call it with the file you just saved. The host draws an interactive checklist: Tim ticks items off (ticked items move to the top of their group), adds and removes items, and presses **Finalize**, which writes the file and sends the standup to Tim's own Slack DM. In hosts known to draw it (T3 Code and Codex as a card, Claude Code as a **Standup** pane from the standup mod) don't repeat the markdown in the chat; one line with the file path as a link is enough. Everywhere else, also show the markdown as below, since the card may not be drawn there.
 
 Without the tool, show the same markdown in the chat, then give the file path as a link so Tim can open it and tick boxes.
 

@@ -16,8 +16,8 @@
     },
     {
       "name": "standup",
-      "source": "./plugins/standup",
-      "description": "Your standup as an interactive checklist card: tick, add and remove items, then Finalize to save it and send it to your own Slack DM."
+      "source": "./mods/standup",
+      "description": "Your standup as an interactive checklist pane in Claude Code (a card in T3 Code): tick, add and remove items, then Finalize to save it and send it to your own Slack DM."
     }
   ]
 }

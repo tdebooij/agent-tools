@@ -1,0 +1,23 @@
+{
+  "name": "standup",
+  "version": "0.2.0",
+  "description": "Your standup as an interactive checklist pane in Claude Code: tick, add and remove items, then Finalize to save it and send it to your own Slack DM.",
+  "author": {
+    "name": "tdebooij",
+    "url": "https://github.com/tdebooij"
+  },
+  "homepage": "https://github.com/tdebooij/agent-tools/tree/main/mods/standup",
+  "repository": "https://github.com/tdebooij/agent-tools",
+  "license": "MIT",
+  "keywords": ["standup", "checklist", "slack", "mod"],
+  "types": "./types/index.d.ts",
+  "mcpServers": {
+    "standup-card": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/t3-card/server.mjs"],
+      "env": {
+        "STANDUP_CARD_ONLY_ENTRYPOINT": "t3-code"
+      }
+    }
+  }
+}

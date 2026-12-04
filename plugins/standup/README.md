@@ -22,7 +22,9 @@ Ask “Make my standup” on Monday and the postal cat goes looking for the last
 
 Until you finalize, your edits live in the card (and survive the card being redrawn), so ticking never asks for permission. Finalize is the card's only call to its server.
 
-The card is an [MCP App](https://modelcontextprotocol.io/extensions/apps/overview): one server (`server.mjs`) and one page (`card.html`) for every host that draws MCP App cards (T3 Code, Codex, Claude). Hosts that don't draw it show the standup as Markdown.
+The card is an [MCP App](https://modelcontextprotocol.io/extensions/apps/overview): one server (`server.mjs`) and one page (`card.html`) for hosts that draw MCP App cards (T3 Code, Codex). Claude Code uses the [standup mod](../../mods/standup/README.md) instead, which bundles this server and draws a native pane. Hosts that draw neither show the standup as Markdown.
+
+This folder is where the card and server are made. After changing `server.mjs`, `standup.mjs`, `slack.mjs` or `card.html`, run `node plugins/standup/sync.mjs` to copy them into the mod; `--check` fails when the copies are stale.
 
 ## Setup
 
@@ -42,7 +44,7 @@ Start a new chat and ask “Make my standup”. To deliver it to your DMs, [conn
 
 ### Install in Claude
 
-Install the skill globally and select Claude Code when prompted. The skill creates the Markdown checklist. For the interactive card, also run the two plugin commands.
+Install the skill globally and select Claude Code when prompted. The skill creates the Markdown checklist. For the interactive checklist, also run the two plugin commands. In Claude Code this installs the [standup mod](../../mods/standup/README.md), which shows the checklist in a **Standup** pane; Claude in T3 Code gets this card.
 
 ```sh
 npx skills add tdebooij/agent-tools@standup -g
@@ -56,13 +58,15 @@ Start a new chat and ask “Make my standup”. To deliver it to your DMs, [conn
 
 ### Allow Finalize without asking (optional)
 
-Claude Code asks before the card calls `standup_finalize`. To allow it for good, add it to `permissions.allow` in `~/.claude/settings.json`:
+Claude Code (in T3 Code) asks before the card calls `standup_finalize`. To allow it for good, add it to `permissions.allow` in `~/.claude/settings.json`:
 
 ```json
 { "permissions": { "allow": ["mcp__plugin_standup_standup-card__standup_finalize"] } }
 ```
 
 T3 Code may still ask once itself.
+
+A host that draws the card but can't let it call its server (an older install of this plugin in the Claude desktop app says "IPC not available for MCP tool call") gets a fallback: Finalize posts the checklist into the chat and Claude calls `standup_finalize` for you, so the same permission applies. The Claude Code mod's pane never needs it.
 
 ### Connect Slack
 
@@ -178,6 +182,6 @@ Unticked items carry over to the next standup.
 node --test plugins/standup/test.mjs
 ```
 
-`STANDUP_DIR` points the server at another standups folder; `STANDUP_SLACK_API` at another Slack API base (the tests use a local fake). The same folder is the Claude Code plugin (`.claude-plugin/plugin.json`) and the Codex plugin (`.codex-plugin/plugin.json` + `mcp.json`), so there is nothing to sync.
+`STANDUP_DIR` points the server at another standups folder; `STANDUP_SLACK_API` at another Slack API base (the tests use a local fake). This folder is the Codex plugin (`.codex-plugin/plugin.json` + `mcp.json`). The Claude marketplace installs the [mod](../../mods/standup/README.md), which carries copies of the card and server; `node plugins/standup/sync.mjs` refreshes them. `.claude-plugin/plugin.json` here is only for trying the bare card with `claude --plugin-dir plugins/standup`.
 
 [Back to Agent Tools](../../README.md)

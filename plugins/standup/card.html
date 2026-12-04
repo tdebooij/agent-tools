@@ -314,7 +314,16 @@ async function finalize() {
   if (busy) return;
   busy = true; state = { kind: 'busy', text: '' }; drawFoot();
   try {
-    const result = await request('tools/call', { name: 'standup_finalize', arguments: { file, doc } }, 60000);
+    let result;
+    try { result = await request('tools/call', { name: 'standup_finalize', arguments: { file, doc } }, 60000); }
+    catch (error) {
+      // Some hosts draw the card but cannot call its server (Claude Code desktop: "IPC not available for MCP
+      // tool call"). Hand the doc to the agent in the chat instead; it calls standup_finalize itself.
+      if (!(await askAgent(error))) throw error;
+      state = { kind: 'ok', text: 'Sent to the chat: the agent saves it and sends it on Slack' };
+      announce.textContent = state.text;
+      return;
+    }
     if (result?.isError) throw new Error(result.content?.[0]?.text ?? 'The server refused it.');
     const out = result?.structuredContent ?? {};
     if (out.slack?.sent) state = { kind: 'ok', text: 'Saved · sent to your Slack DM' };
@@ -331,6 +340,15 @@ async function finalize() {
   } catch (error) {
     state = { kind: 'bad', text: `Not saved: ${error.message}` };
   } finally { busy = false; drawFoot(); }
+}
+
+async function askAgent(error) {
+  const args = JSON.stringify({ file, doc });
+  const ask = `The standup card could not save my standup itself (${error.message}). ` +
+    'Call the standup_finalize tool with exactly these arguments, then reply only with where it was saved and whether it went to Slack. ' +
+    'If it says it could not send to Slack, send me its slack.text as a Slack DM to myself, unchanged.\n\n```json\n' + args + '\n```';
+  try { await request('ui/message', { role: 'user', content: [{ type: 'text', text: ask }] }); return true; }
+  catch { return false; }
 }
 
 // ---------- host messages ----------
