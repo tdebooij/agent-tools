@@ -21,11 +21,13 @@ const tools = [
       'Call it after writing ~/standups/<date>.md, with that file.',
     inputSchema: {
       type: 'object',
-      properties: { file: { type: 'string', description: 'The standup file, e.g. "~/standups/2026-12-03.md" or "2026-12-03.md".' } },
+      properties: {
+        file: { type: 'string', description: 'The standup file, e.g. "~/standups/2026-12-03.md" or "2026-12-03.md".' },
+        as: { type: 'string', enum: ['json'], description: 'Only for the Claude Code standup mod: answer with the JSON as text.' },
+      },
       required: ['file'],
       additionalProperties: false,
     },
-    outputSchema: { type: 'object' },
     annotations: { readOnlyHint: true, openWorldHint: false },
     _meta: ui,
   },
@@ -38,11 +40,10 @@ const tools = [
       'itself; call it only when a chat message from the standup card asks you to, with exactly the file and doc it gives.',
     inputSchema: {
       type: 'object',
-      properties: { file: { type: 'string', maxLength: 1024 }, doc: { type: 'object' } },
+      properties: { file: { type: 'string', maxLength: 1024 }, doc: { type: 'object' }, as: { type: 'string', enum: ['json'], description: 'Only for the Claude Code standup mod: answer with the JSON as text.' } },
       required: ['file', 'doc'],
       additionalProperties: false,
     },
-    outputSchema: { type: 'object' },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     _meta: { ui: { visibility: ['model', 'app'] } },
   },
@@ -65,6 +66,8 @@ const only = process.env.STANDUP_CARD_ONLY_ENTRYPOINT;
 const offered = !only || only === process.env.CLAUDE_CODE_ENTRYPOINT;
 const listed = () => (offered ? tools : tools.map(({ _meta, ...tool }) => tool));
 
+// Claude Code's $.mcp.call hands a mod the content blocks but not structuredContent: the mod asks with
+// { as: 'json' } and reads the JSON from the text instead.
 const text = t => [{ type: 'text', text: t }];
 const failed = message => ({ isError: true, content: text(message) });
 
@@ -76,7 +79,8 @@ async function call(name, args) {
       let markdown;
       try { markdown = readStandup(where.path); } catch { return failed(`No standup at ${where.path}`); }
       const doc = sortDoc(parse(markdown));
-      return { content: text(markdown), structuredContent: { file: where.path, doc } };
+      const structuredContent = { file: where.path, doc };
+      return { content: text(args.as === 'json' ? JSON.stringify(structuredContent) : markdown), structuredContent };
     }
     case 'standup_finalize': {
       const clean = cleanDoc(args.doc);
@@ -87,7 +91,8 @@ async function call(name, args) {
       const slack = slackText(doc);
       const sent = await send({ mrkdwn: slack, plain: plainText(doc) });
       const note = sent.sent ? 'Sent to your Slack DM.' : `Not sent to Slack (${sent.reason}).`;
-      return { content: text(`Saved ${where.path}. ${note}`), structuredContent: { file: where.path, doc, saved: true, slack: { ...sent, text: slack } } };
+      const structuredContent = { file: where.path, doc, saved: true, slack: { ...sent, text: slack } };
+      return { content: text(args.as === 'json' ? JSON.stringify(structuredContent) : `Saved ${where.path}. ${note}`), structuredContent };
     }
   }
 }

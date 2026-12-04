@@ -124,6 +124,19 @@ test('bundled in the Claude Code mod, the tools carry no card outside T3 Code', 
   assert.ok(inT3.result.tools[0]._meta.ui.resourceUri);
 });
 
+test('as: json puts the structured result in the text, for the Claude Code mod', async () => {
+  const f = folder();
+  try {
+    writeFileSync(join(f.dir, '2026-12-03.md'), SAMPLE);
+    const env = { STANDUP_DIR: f.dir };
+    const [plainShow, jsonShow] = await run([tool('standup_show', { file: '2026-12-03.md' }), tool('standup_show', { file: '2026-12-03.md', as: 'json' })], env);
+    assert.equal(plainShow.result.content[0].text, SAMPLE);
+    assert.deepEqual(JSON.parse(jsonShow.result.content[0].text), jsonShow.result.structuredContent);
+    const [done] = await run([tool('standup_finalize', { file: '2026-12-03.md', doc: jsonShow.result.structuredContent.doc, as: 'json' })], env);
+    assert.equal(JSON.parse(done.result.content[0].text).saved, true);
+  } finally { f.done(); }
+});
+
 test('show, then finalize without Slack: saves the file and hands Slack to the agent', async () => {
   const f = folder();
   try {

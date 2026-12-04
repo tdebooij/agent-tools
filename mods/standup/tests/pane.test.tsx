@@ -52,7 +52,9 @@ test('standup_show opens the pane; ticking, adding and Finalize go to the server
       tool === 'standup_show'
         ? { file: FILE, doc: doc() }
         : { file: FILE, doc: (args as { doc: unknown }).doc, saved: true, slack: { sent: true, via: 'webhook' } }
-    return { value: { content: [{ type: 'text', text: 'ok' }], isError: false, structuredContent } }
+    // As Claude Code's $.mcp.call answers: the JSON the mod asked for in the text, no structuredContent.
+    expect(args?.as).toBe('json')
+    return { value: { content: [{ type: 'text', text: JSON.stringify(structuredContent) }], isError: false } }
   })
 
   await $.tool.call({ tool: SHOW, file: '2026-12-04.md' } as never)
@@ -110,7 +112,7 @@ test('a server error shows on the pane instead of losing the edits', async ($, o
   on('mcp.connect', () => ({ value: { isConnected: true, server: 'plugin:standup:standup-card' } }))
   on('mcp.call', (_, e) =>
     (e as unknown as Call).tool === 'standup_show'
-      ? { value: { content: [], isError: false, structuredContent: { file: FILE, doc: doc() } } }
+      ? { value: { content: [{ type: 'text', text: JSON.stringify({ file: FILE, doc: doc() }) }], isError: false } }
       : { value: { content: [{ type: 'text', text: 'disk full' }], isError: true } },
   )
 

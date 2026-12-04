@@ -83,10 +83,16 @@ const plain = (s: string) => s.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/
 async function callServer($: EngineInterface, tool: string, args: Raw) {
   const link = await $.mcp.connect(SERVER)
   if (!link.isConnected) throw new Error(`the standup server is not connected (${link.message})`)
-  const r = await $.mcp.call(link.server, tool, args)
-  const text = r.content.map(b => (b.type === 'text' ? b.text : '')).join(' ').trim()
+  // $.mcp.call passes no structuredContent on: { as: 'json' } has the server put it in the text.
+  const r = await $.mcp.call(link.server, tool, { ...args, as: 'json' })
+  const text = r.content.map(b => (b.type === 'text' ? b.text : '')).join('').trim()
   if (r.isError) throw new Error(text || 'the server refused it')
-  return { text, out: (r.structuredContent ?? {}) as Out }
+  if (r.structuredContent !== undefined) return { text, out: r.structuredContent as Out }
+  try {
+    return { text, out: JSON.parse(text) as Out }
+  } catch {
+    throw new Error(`the standup server answered something else: ${text.slice(0, 120)}`)
+  }
 }
 
 async function finalize($: EngineInterface) {
@@ -139,8 +145,9 @@ export const register: Register = on => {
         )
         void $.ui.open({ id: PANE, title: TITLE })
       }
-    } catch {
-      // The model has the Markdown either way.
+    } catch (error) {
+      // The model has the Markdown either way; say why the pane stayed shut.
+      $.ui.toast(`Standup pane: ${error instanceof Error ? error.message : String(error)}`)
     }
     return ran
   })
