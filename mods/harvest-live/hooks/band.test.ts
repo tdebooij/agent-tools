@@ -174,6 +174,46 @@ test('Switch stops a running timer and starts the new one', CONNECTED, async ($,
   await ui.unmount()
 })
 
+test('Switch stops the timer that runs now, not the one the band opened with', CONNECTED, async ($, on) => {
+  const clock = mock.clock(on)
+  mock.store(on)
+  on('ui.render', ($, e) => h($.ui.resolve(e).Box, {}) as never)
+  const calls: string[] = []
+  const entry = (id: number) => ({ id, is_running: true, timer_started_at: '2026-11-16T08:00:00Z', project: { name: 'Website' }, task: { name: 'Development' }, notes: '' })
+  let runningId: number | undefined = 99
+  on('http.fetch', (_$: unknown, e: { url: string; init?: { method?: string } }) => {
+    const path = e.url.replace('https://api.harvestapp.com/v2', '')
+    const method = e.init?.method ?? 'GET'
+    calls.push(`${method} ${path.split('?')[0]}`)
+    // Like Harvest: stopping a timer that is not running is a 422.
+    const isRefused = method === 'PATCH' && path !== `/time_entries/${runningId}/stop`
+    const body = path.startsWith('/users/me/project_assignments')
+      ? { project_assignments: [{ project: { id: 1, name: 'Website' }, client: { name: 'Example Client' }, task_assignments: [{ task: { id: 7, name: 'Development' } }] }] }
+      : path.startsWith('/users/me')
+        ? { id: 42 }
+        : path.startsWith('/time_entries?')
+          ? { time_entries: runningId ? [entry(runningId)] : [] }
+          : method === 'PATCH'
+            ? { ...entry(99), is_running: false }
+            : entry(101)
+    return { value: { status: isRefused ? 422 : 200, ok: !isRefused, headers: {}, text: JSON.stringify(body) } } as never
+  })
+  for (const now of [100, undefined]) {
+    runningId = 99
+    calls.length = 0
+    await $.command.run({ command: 'harvest', args: '' } as never)
+    await clock.advance(1000)
+    runningId = now // switched, then stopped, in another session
+    const ui = await $.ui.mount({ plugin: 'harvest-live', surface: 'desktop', ...BAND })
+    await ui.press({ key: 'start' })
+    expect(calls.filter(c => c.startsWith('PATCH'))).toEqual(now ? [`PATCH /time_entries/${now}/stop`] : [])
+    expect(calls).toContain('POST /time_entries')
+    expect(await ui.find({ type: 'Text', text: /Timer started/ })).toBeDefined()
+    await ui.unmount()
+    await clock.advance(3000)
+  }
+})
+
 test('demo mode shows made-up projects and starts a timer without calling Harvest', { options: { demo: true } }, async ($, on) => {
   const clock = mock.clock(on)
   mock.store(on)

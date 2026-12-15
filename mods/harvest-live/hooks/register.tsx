@@ -249,14 +249,18 @@ async function loadTasks($: any, projectId: string): Promise<Option[]> {
   return list
 }
 
+async function fetchRunning($: any): Promise<any> {
+  const body = await api($, 'GET', `/time_entries?is_running=true&user_id=${(await me($)).id}`)
+  return (body.time_entries ?? [])[0]
+}
+
 // What is running now, so the band can offer Switch and show the clock.
 async function loadRunning($: any) {
   try {
-    const body = await api($, 'GET', `/time_entries?is_running=true&user_id=${(await me($)).id}`)
-    const running = (body.time_entries ?? [])[0]
+    const running = await fetchRunning($)
     await track($, running ? 'start_timer' : 'stop_timer', JSON.stringify(running ? { time_entry: running } : {}))
   } catch {
-    // The band still works without it; Start just won't stop an unknown timer first.
+    // The band still works without it; Start looks up the running timer again.
   }
 }
 async function me($: any): Promise<{ id: number }> {
@@ -371,8 +375,9 @@ async function start($: any) {
     const { value: d } = await $.state.get(draft)
     if (!d || !d.project || !d.task) return $.state.set(status, 'Pick a project and a task first')
     await setBusy($, 'start')
-    const { value: running = null } = await $.state.get(timer)
-    if (running?.id) await track($, 'stop_timer', JSON.stringify(await api($, 'PATCH', `/time_entries/${running.id}/stop`)))
+    // Ask Harvest, not the panel state: the timer may have been stopped or switched elsewhere, and stopping a stopped one is a 422.
+    const running = await fetchRunning($)
+    if (running) await track($, 'stop_timer', JSON.stringify(await api($, 'PATCH', `/time_entries/${running.id}/stop`)))
     const now = new Date(await $.clock.now())
     // Your local date, not UTC: an evening entry west of UTC stays on today.
     const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`

@@ -1,6 +1,6 @@
 {
   "name": "harvest-live",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Harvest time tracking above the Claude Code prompt: suggests a project, task and description from the first prompt of each new chat and starts the timer in one press.",
   "author": {
     "name": "tdebooij",
